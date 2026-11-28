@@ -106,6 +106,23 @@ SECCIONES: list[tuple[str, object, str]] = [
 """,
     ),
     (
+        "Autómatas de pila (Práctica 6)", ft.Icons.LAYERS,
+        """
+* Cada transición se escribe `origen, lee, saca / mete -> destino`, por ejemplo `q0, a, X / YX -> q0`.
+  `λ` en **lee** es una transición que no consume entrada; en **saca**, que no se retira nada del tope; en
+  **mete**, que no se coloca nada.
+* El primer símbolo de **mete** queda en el tope (la misma convención de JFLAP). En pantalla la pila se
+  escribe con el fondo a la izquierda y el tope a la derecha.
+* Se elige el símbolo inicial de la pila y el criterio: **estado final** o **pila vacía**. En ambos casos
+  hay que consumir toda la cadena.
+* Se siguen todos los recorridos a la vez. La pestaña **Configuraciones** muestra cada una (estado,
+  entrada pendiente y pila); el diagrama y la tabla **Recorrido** muestran el que acepta, o si ninguno
+  acepta, el que más entrada consumió. ◀ y ▶ avanzan o retroceden una transición.
+* Se importan y exportan `.jff` de JFLAP y `.json`. JFLAP empieza siempre con Z en la pila; si el
+  símbolo inicial es otro, al exportar se agrega un estado que cambia Z por ese símbolo.
+""",
+    ),
+    (
         "Validación de varias cadenas", ft.Icons.PLAYLIST_ADD_CHECK,
         """
 * En *Simulación → Varias cadenas* escriba una cadena por línea o cargue un archivo `.txt`

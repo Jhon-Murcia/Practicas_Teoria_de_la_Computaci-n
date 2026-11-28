@@ -54,6 +54,8 @@ SUGERENCIAS: dict[str, list[str]] = {
                     "¿Qué diferencia hay entre + en la teoría y + en Python?"],
     "validadores": ["¿Por qué este texto no es válido?", "¿Qué casos deja fuera este validador?",
                     "¿Por qué una expresión regular no puede validar todo el estándar?"],
+    "pila": ["¿Qué hace la transición de este paso con la pila?", "¿Por qué hay varias configuraciones a la vez?",
+             "¿Qué diferencia hay entre aceptar por estado final y por pila vacía?"],
     "practica": ["Dame una pista para el ejercicio actual", "¿Cómo empiezo a pensar los estados?",
                  "¿Qué cadenas debería probar antes de evaluar?"],
     "ayuda": ["¿Cómo agrego una transición λ en el editor?", "¿Cómo exporto un autómata a JFLAP?"],

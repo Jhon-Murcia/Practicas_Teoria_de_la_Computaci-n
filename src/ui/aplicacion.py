@@ -18,10 +18,10 @@ from ui.componentes.asistente import PanelAsistente
 from ui.estado import Estado
 from ui.tema import CLARO, FUENTES, OSCURO, RADIO_CHICO, T, alfa, tema_flet
 from ui.paginas import (archivos, ayuda, cadenas, conversiones, editor, expresiones, inicio, lenguajes,
-                        minimizacion, practica, simulacion, validadores)
+                        minimizacion, pila, practica, simulacion, validadores)
 
 NOMBRE_APP = "AutómataLab"
-VERSION = "5.0"
+VERSION = "6.0"
 
 
 @dataclass(frozen=True)
@@ -49,6 +49,8 @@ MODULOS: list[Modulo] = [
            "Autómatas", simulacion.construir, "Validar cadenas paso a paso"),
     Modulo("archivos", "Archivos", ft.Icons.FOLDER_OPEN_OUTLINED, ft.Icons.FOLDER_OPEN_ROUNDED,
            "Autómatas", archivos.construir, "Importar y exportar .jff, .json y .xml"),
+    Modulo("pila", "Autómatas de pila", ft.Icons.LAYERS_OUTLINED, ft.Icons.LAYERS_ROUNDED,
+           "Autómatas", pila.construir, "Definir y simular autómatas de pila"),
     Modulo("conversiones", "Conversiones", ft.Icons.TRANSFORM_OUTLINED, ft.Icons.TRANSFORM_ROUNDED,
            "Algoritmos", conversiones.construir, "λ-clausura, eliminación de λ, subconjuntos y AFD → ER"),
     Modulo("minimizacion", "Minimización", ft.Icons.COMPRESS_OUTLINED, ft.Icons.COMPRESS_ROUNDED,

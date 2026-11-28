@@ -25,7 +25,7 @@ import flet.canvas as cv
 from core.automata import LAMBDA, Automata, mostrar_simbolo
 from core.disposicion import asegurar_posiciones
 from ui.componentes.comunes import refrescar
-from ui.geometria import RADIO, Arista, aristas, caja, estado_en
+from ui.geometria import ALTO_LINEA, RADIO, Arista, aristas, caja, estado_en, resumir_simbolos
 from ui.tema import FUENTE, FUENTE_MONO, RADIO as RADIO_UI, T, alfa
 
 Seleccion = Optional[tuple[str, object]]   # ("estado", q) | ("arista", (o, d))
@@ -58,6 +58,8 @@ class Lienzo:
         self.color_resaltado = T.acento
         self.atenuados: set[str] = set()
         self.etiquetas_extra: dict[str, str] = {}
+        # Cómo se escribe la etiqueta de una arista; los autómatas de pila usan una transición por línea.
+        self.resumir = resumir_simbolos
         self.mensaje_vacio = "No hay un autómata seleccionado"
 
         self._arrastrando: Optional[str] = None
@@ -289,7 +291,7 @@ class Lienzo:
                                   alignment=ft.Alignment.CENTER))
         else:
             asegurar_posiciones(self.a)
-            self._aristas = aristas(self.a.posiciones, self.a.agrupar_aristas(), mostrar_simbolo)
+            self._aristas = aristas(self.a.posiciones, self.a.agrupar_aristas(), mostrar_simbolo, self.resumir)
             for ar in self._aristas:
                 formas.extend(self._forma_arista(ar))
             if self.a.inicial in self.a.posiciones:
@@ -357,15 +359,17 @@ class Lienzo:
         formas.append(cv.Path([cv.Path.MoveTo(*punta[0]), cv.Path.LineTo(*punta[1]), cv.Path.LineTo(*punta[2]),
                                cv.Path.Close()], paint=ft.Paint(color=color, style=ft.PaintingStyle.FILL)))
         # Etiqueta con fondo para que se lea sobre las líneas.
-        ex, ey = P(ar.pos_etiqueta)
+        ex, ey = P(ar.centro_etiqueta)
         tam = 12.5 * max(self.zoom, 0.7)
-        ancho_txt = max(14.0, 7.6 * len(ar.etiqueta)) * max(self.zoom, 0.7)
+        ancho_txt = max(14.0, 7.6 * max(len(s) for s in ar.lineas)) * max(self.zoom, 0.7)
+        alto_txt = tam * 1.7 + (len(ar.lineas) - 1) * ALTO_LINEA * self.zoom
         fondo = T.primario_suave if seleccionada else T.lienzo
-        formas.append(cv.Rect(ex - ancho_txt / 2 - 5, ey - tam * 0.85, ancho_txt + 10, tam * 1.7,
+        formas.append(cv.Rect(ex - ancho_txt / 2 - 5, ey - alto_txt / 2, ancho_txt + 10, alto_txt,
                               border_radius=6 * self.zoom, paint=ft.Paint(color=fondo, style=ft.PaintingStyle.FILL)))
-        formas.append(cv.Text(ex, ey, ar.etiqueta, alignment=ft.Alignment.CENTER,
+        formas.append(cv.Text(ex, ey, ar.etiqueta, alignment=ft.Alignment.CENTER, text_align=ft.TextAlign.CENTER,
                               style=ft.TextStyle(size=tam, color=color if color != T.transicion else T.texto,
-                                                 font_family=FUENTE_MONO, weight=ft.FontWeight.W_600)))
+                                                 font_family=FUENTE_MONO, weight=ft.FontWeight.W_600,
+                                                 height=ALTO_LINEA * self.zoom / tam)))
         return formas
 
     def _flecha_inicial(self, p: tuple[float, float]) -> list[cv.Shape]:

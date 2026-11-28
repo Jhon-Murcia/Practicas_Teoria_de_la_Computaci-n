@@ -15,6 +15,7 @@ import math
 from dataclasses import dataclass
 
 RADIO = 26.0
+ALTO_LINEA = 15.0   # separación entre líneas de una etiqueta de varias transiciones
 CURVATURA = 34.0
 PUNTA = 11.0
 
@@ -32,10 +33,24 @@ class Arista:
     punta: list[tuple[float, float]]  # triángulo de la flecha
     pos_etiqueta: tuple[float, float]
 
-    def contiene_etiqueta(self, x: float, y: float, tolerancia: float = 14.0) -> bool:
+    @property
+    def lineas(self) -> list[str]:
+        """Las etiquetas de los autómatas de pila van una transición por línea."""
+        return self.etiqueta.split("\n")
+
+    @property
+    def centro_etiqueta(self) -> tuple[float, float]:
+        """Centro del texto: en un bucle, las líneas extra crecen hacia arriba."""
         ex, ey = self.pos_etiqueta
-        ancho = max(18.0, 7.2 * len(self.etiqueta)) / 2 + 4
-        return abs(x - ex) <= ancho and abs(y - ey) <= tolerancia
+        if self.tipo == "bucle":
+            ey -= (len(self.lineas) - 1) * ALTO_LINEA / 2
+        return ex, ey
+
+    def contiene_etiqueta(self, x: float, y: float, tolerancia: float = 14.0) -> bool:
+        ex, ey = self.centro_etiqueta
+        ancho = max(18.0, 7.2 * max(len(s) for s in self.lineas)) / 2 + 4
+        alto = tolerancia + (len(self.lineas) - 1) * ALTO_LINEA / 2
+        return abs(x - ex) <= ancho and abs(y - ey) <= alto
 
     def distancia(self, x: float, y: float) -> float:
         """Distancia aproximada del punto a la curva (muestreo de 24 puntos)."""
@@ -134,14 +149,19 @@ def resumir_simbolos(simbolos: list[str], mostrar=lambda s: s) -> str:
     return ", ".join(partes)
 
 
+def una_por_linea(simbolos: list[str], mostrar=lambda s: s) -> str:
+    """Etiqueta con una transición por línea (autómatas de pila)."""
+    return "\n".join(mostrar(s) for s in simbolos)
+
+
 def aristas(posiciones: dict[str, tuple[float, float]], grupos: dict[tuple[str, str], list[str]],
-            mostrar=lambda s: s) -> list[Arista]:
+            mostrar=lambda s: s, resumir=resumir_simbolos) -> list[Arista]:
     """Una :class:`Arista` por par (origen, destino) con todos sus símbolos."""
     res = []
     for (o, d), simbolos in grupos.items():
         if o not in posiciones or d not in posiciones:
             continue
-        etiqueta = resumir_simbolos(simbolos, mostrar)
+        etiqueta = resumir(simbolos, mostrar)
         curvar = o != d and (d, o) in grupos
         res.append(arista(o, d, etiqueta, posiciones[o], posiciones[d], curvar))
     return res

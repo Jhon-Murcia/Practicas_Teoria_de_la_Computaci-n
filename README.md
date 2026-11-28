@@ -31,12 +31,13 @@ Este README es la documentación del proyecto.
 5. [Práctica 3: conversiones y minimización](#práctica-3-conversiones-y-minimización)
 6. [Práctica 4: expresiones regulares y validadores](#práctica-4-expresiones-regulares-y-validadores)
 7. [Práctica 5: visualización de autómatas](#práctica-5-visualización-de-autómatas)
-8. [Asistente de IA y sección de práctica](#asistente-de-ia-y-sección-de-práctica)
-9. [Despliegue en Render](#despliegue-en-render)
-10. [Entorno: Docker y tres versiones de Python](#entorno-docker-y-tres-versiones-de-python)
-11. [Pruebas](#pruebas)
-12. [Estructura del proyecto](#estructura-del-proyecto)
-13. [Referencias](#referencias)
+8. [Práctica 6: autómatas de pila](#práctica-6-autómatas-de-pila)
+9. [Asistente de IA y sección de práctica](#asistente-de-ia-y-sección-de-práctica)
+10. [Despliegue en Render](#despliegue-en-render)
+11. [Entorno: Docker y tres versiones de Python](#entorno-docker-y-tres-versiones-de-python)
+12. [Pruebas](#pruebas)
+13. [Estructura del proyecto](#estructura-del-proyecto)
+14. [Referencias](#referencias)
 
 ---
 
@@ -145,6 +146,7 @@ El menú de la izquierda tiene estas secciones:
 | Editor | Dibujar y editar autómatas (AFD, AFND y AFND-λ) |
 | Simulación | Probar cadenas paso a paso |
 | Archivos | Abrir y guardar autómatas en `.jff`, `.json` y `.xml` |
+| Autómatas de pila | Definir, dibujar y simular autómatas de pila |
 | Conversiones | λ-clausura, quitar transiciones λ, construcción de subconjuntos y autómata → expresión regular |
 | Minimización | AFD mínimo y comparar si dos autómatas son equivalentes |
 | Expresiones regulares | De expresión regular a autómata y al revés |
@@ -402,6 +404,160 @@ pytest -q tests/test_visualizacion.py
 
 ---
 
+## Práctica 6: autómatas de pila
+
+Se agregó al programa la sección **Autómatas de pila**, en el grupo *Autómatas* del menú. Reutiliza el
+lienzo y la simulación gráfica de la Práctica 5, y toda la lógica está en Python puro, separada de la
+interfaz.
+
+### Índice de evidencias
+
+| Archivo | Qué contiene |
+|---|---|
+| `src/core/pila.py` | Modelo del autómata de pila, operaciones de pila, simulación y cuadros de la animación |
+| `src/core/ejemplos_pila.py` | Los cinco autómatas de ejemplo |
+| `src/formatos/pila_fmt.py` | Lectura y escritura de `.jff` (JFLAP) y `.json` |
+| `src/ui/paginas/pila.py` | La pantalla: definición, dibujo y simulación |
+| `automatas/practica6/*.jff`, `*.json` | Los ejemplos, listos para abrir en JFLAP o en el programa |
+| `automatas/practica6/*.cadenas.txt` | Las cadenas de prueba de cada ejemplo |
+| `automatas/practica6/*.jflap.txt` | El resultado de JFLAP 7.1 para cada cadena |
+| `herramientas/casos_practica6.py` | Exporta los ejemplos y genera las listas de cadenas |
+| `herramientas/jflap/ResultadosJFLAP.java` | Corre el simulador de JFLAP sobre las cadenas |
+| `tests/test_pila.py` | Las pruebas de esta práctica |
+
+### Cómo se escribe un autómata de pila
+
+Un autómata de pila es M = (Q, Σ, Γ, δ, q0, Z0, F). En la pantalla se llenan:
+
+- **Estados (Q)**, **estado inicial (q0)** y **estados finales (F)**.
+- **Símbolo inicial de pila (Z0)**: lo que hay en la pila al empezar.
+- **Criterio de aceptación**: *estado final* o *pila vacía*.
+- **Transiciones**, una por línea, con la forma
+
+  ```
+  origen, lee, saca / mete -> destino
+  ```
+
+  Por ejemplo `q0, a, X / YX -> q0` quiere decir: en q0, si se lee `a` y el tope es `X`, se saca `X`, se
+  mete `YX` y se queda en q0. Es decir, se apila una `Y`.
+
+Reglas:
+
+- `λ` en **lee** es una transición que no consume entrada. En **saca** quiere decir que no se retira
+  nada (la transición sirve con cualquier tope). En **mete** quiere decir que no se coloca nada (desapilar).
+- El **primer** símbolo de *mete* queda en el tope. Es la misma convención de JFLAP.
+- Σ y Γ no se escriben: se deducen de las transiciones y se muestran arriba, junto con si el autómata
+  es determinista.
+
+El botón **Aplicar definición** revisa todo y, si una línea está mal escrita, dice cuál.
+
+### Dibujo
+
+El diagrama usa el mismo lienzo de la Práctica 5: el inicial tiene flecha de entrada y los finales,
+doble círculo. Cada transición se etiqueta con `lee, saca / mete`. Si hay varias entre los mismos dos
+estados, van una por línea. La posición inicial sale de la disposición por capas y los estados se pueden
+arrastrar.
+
+### Simulación gráfica
+
+1. Escribir la cadena (`λ` o vacío para la cadena vacía) y pulsar **Simular**.
+2. Con ◀ y ▶ se retrocede o avanza **una transición** a la vez; ⏮ y ⏭ van al inicio y al final.
+
+En cada paso:
+
+- el diagrama resalta el **estado** y la **transición** usada;
+- la cinta separa lo **leído** de la **entrada pendiente**;
+- el panel *Paso actual* muestra la transición, la operación sobre la pila, el **tope** y el **contenido
+  completo de la pila**, dibujada como una columna con el tope arriba. En texto se escribe con el fondo a
+  la izquierda y el tope a la derecha, como en el Anexo 1 de la práctica;
+- al terminar aparece **CADENA ACEPTADA** o **CADENA RECHAZADA**, con la explicación.
+
+Abajo hay tres pestañas:
+
+- **Recorrido**: la tabla paso a paso (estado, entrada pendiente, pila, transición y operación). Al
+  hacer clic en una fila se va a ese paso.
+- **Configuraciones**: todas las configuraciones que se exploraron.
+- **Varias cadenas**: valida una lista de cadenas de una vez.
+
+**No determinismo y transiciones λ.** La simulación sigue todos los recorridos a la vez, con una búsqueda
+en anchura sobre configuraciones. Cada configuración es un **estado, la entrada pendiente y la pila**, y
+dos recorridos que llegan a la misma se juntan. Las transiciones λ se aplican sin consumir entrada.
+
+Una cadena se acepta si **al menos un recorrido** consume toda la cadena y cumple el criterio: estar en
+un estado final, o tener la pila vacía. Si alguno acepta, se muestra ese recorrido. Si ninguno acepta,
+se muestra el que más entrada consumió.
+
+Un ciclo de transiciones λ que apila sin fin daría infinitas configuraciones. Por eso la búsqueda tiene
+un tope de configuraciones y de altura de la pila; si se alcanza, el resultado lo avisa.
+
+Con la cadena `aabb` y el primer ejemplo, la tabla *Recorrido* es la misma del Anexo 1:
+
+| # | Estado | Entrada pendiente | Pila | Operación |
+|---|---|---|---|---|
+| 0 | q0 | aabb | X | configuración inicial |
+| 1 | q0 | abb | XY | apila Y al leer a |
+| 2 | q0 | bb | XYY | apila Y al leer a |
+| 3 | q1 | b | XY | desapila Y al leer b |
+| 4 | q1 | λ | X | desapila Y al leer b |
+| 5 | q2 | λ | X | no cambia la pila sin leer (transición λ) |
+
+### Ejemplos incluidos
+
+| Ejemplo | Lenguaje | Qué muestra |
+|---|---|---|
+| aⁿbⁿ (Anexo 1) | { aⁿbⁿ \| n ≥ 1 } | El ejemplo de la práctica, con X como fondo; acepta por estado final |
+| w c wᴿ | palíndromos con una c en el centro | Un autómata determinista |
+| w wᴿ | palíndromos de longitud par | No determinismo: una transición λ «adivina» la mitad |
+| Paréntesis balanceados | ( ) bien anidados | Acepta por pila vacía |
+| Igual número de a y b | #a = #b | Apilar y desapilar dos símbolos distintos |
+
+### Archivos y JFLAP
+
+Se importan y exportan autómatas de pila en `.jff` (el formato de JFLAP) y en `.json`.
+
+JFLAP siempre empieza con `Z` en la pila y no guarda el criterio de aceptación. Por eso:
+
+- al importar un `.jff`, el símbolo inicial es `Z` y el criterio es estado final (se puede cambiar
+  después);
+- al exportar un autómata cuyo símbolo inicial no es `Z` (como el del Anexo, que usa `X`), se agrega un
+  estado inicial `ini` con la transición `λ, Z / X`. Así JFLAP simula exactamente el mismo autómata.
+
+El `.json` guarda las siete componentes completas.
+
+### Pruebas y comparación con JFLAP
+
+Las pruebas están en `tests/test_pila.py` y corren en la integración continua con Python 3.11, 3.12 y 3.13:
+
+- **Operaciones de pila**: apilar, desapilar, reemplazar, sacar dos símbolos, no tocar la pila y vaciarla;
+  y que no se pueda sacar un símbolo que no está en el tope.
+- **Transiciones λ**: no consumen entrada, y un ciclo λ que apila sin fin termina sin colgarse.
+- **Aceptación y rechazo**: cada ejemplo acepta exactamente su lenguaje, comparado con una definición
+  independiente en Python, con todas las cadenas hasta longitud 8 (5 si el alfabeto tiene 3 símbolos).
+  También se prueban los dos criterios, y que no se acepte si sobra entrada aunque la pila esté vacía.
+- **Recorrido**: la tabla del Anexo 1 sale igual, y cada paso del recorrido es una transición aplicable
+  desde el paso anterior.
+- **Archivos**: guardar y abrir el `.json` da el mismo autómata, y el `.jff` (con el ajuste de `Z`)
+  acepta el mismo lenguaje.
+- **Comparación con JFLAP**: para cada ejemplo, el programa da el mismo resultado que JFLAP 7.1 en todas
+  las cadenas de su archivo `.jflap.txt`, unas 2 400 en total.
+
+**Cómo se obtuvieron los resultados de JFLAP.** `herramientas/jflap/ResultadosJFLAP.java` carga cada
+`.jff` con las clases de JFLAP 7.1 y simula cada cadena con `PDAStepByStateSimulator`, la misma clase que
+usa *Input → Multiple Run*, con el criterio de aceptación de cada ejemplo. Los resultados quedan guardados
+en el repositorio, así que la integración continua no necesita JFLAP. Para volver a generarlos:
+
+```powershell
+python herramientas/casos_practica6.py C:\ruta\a\JFLAP7.1.jar
+```
+
+Para correr sólo las pruebas de esta práctica:
+
+```powershell
+pytest -q tests/test_pila.py
+```
+
+---
+
 ## Asistente de IA y sección de práctica
 
 ### Asistente
@@ -503,16 +659,16 @@ Dos cosas que pasaron y vale la pena anotar:
 También hay integración continua con GitHub Actions (`.github/workflows/pruebas.yml`), que corre las
 pruebas con las tres versiones en cada push y Pull Request.
 
-Cada práctica se trabajó en su propia rama (`practica1` a `practica5`) y entró a `main` por Pull
-Request. Las Prácticas 3, 4 y 5 se marcan con las etiquetas `practica3`, `practica4` y `practica5`. Como
+Cada práctica se trabajó en su propia rama (`practica1` a `practica6`) y entró a `main` por Pull
+Request. Desde la Práctica 3, cada entrega se marca con su etiqueta (`practica3` a `practica6`). Como
 las ramas se llaman igual que las etiquetas, para subir una etiqueta hay que usar el nombre completo:
-`git push origin refs/tags/practica5`.
+`git push origin refs/tags/practica6`.
 
 ---
 
 ## Pruebas
 
-Se usan pruebas con pytest (cerca de 700). Algunas de las más importantes:
+Se usan pruebas con pytest (cerca de 750). Algunas de las más importantes:
 
 - Cadenas y lenguajes: cadena vacía, alfabeto de un símbolo, Σ* contra Σ⁺ en longitud 0 y el límite de
   200 000 cadenas.
@@ -525,6 +681,8 @@ Se usan pruebas con pytest (cerca de 700). Algunas de las más importantes:
 - Práctica: cada respuesta de referencia se compara con una definición independiente del lenguaje.
 - Visualización: posiciones únicas de los estados y animación igual al recorrido del simulador
   (ver la Práctica 5).
+- Autómatas de pila: operaciones de pila, transiciones λ, aceptación con los dos criterios y los mismos
+  resultados que JFLAP (ver la Práctica 6).
 - IA: se prueba con un cliente simulado, sin conectarse a internet.
 
 ```bash
@@ -539,15 +697,16 @@ pytest -q
 src/
   app.py            arranque de la aplicación
   core/             cadenas, lenguajes, autómata, simulación, expresiones regulares, ejemplos,
-                    disposición de los estados y cuadros de la animación
-  formatos/         .jff, .json y .xml
+                    disposición de los estados, cuadros de la animación y autómatas de pila
+  formatos/         .jff, .json y .xml (también .jff y .json de autómatas de pila)
   algoritmos/       λ-clausura, quitar λ, subconjuntos, minimización, equivalencia,
                     eliminación de estados, Thompson y validadores
   practica/         ejercicios y su calificación automática
   ia/               conexión con el modelo (Groq), instrucciones del asistente y contexto de pantalla
   ui/               interfaz (menú, editor, simulación, etc.)
 tests/              pruebas con pytest
-automatas/          ejemplos en .jff, .json y .xml, y el autómata TCP
+automatas/          ejemplos en .jff, .json y .xml, el autómata TCP y los autómatas de pila
+herramientas/       exportar ejemplos y obtener los resultados de JFLAP
 entorno/            Dockerfile y compose.yml
 render.yaml         despliegue en Render
 ```
@@ -574,5 +733,6 @@ sin abrir la interfaz.
 - Rabin, M. O., y Scott, D. (1959). Finite automata and their decision problems. *IBM Journal of Research
   and Development, 3*(2), 114-125. https://doi.org/10.1147/rd.32.0114
 - Resnick, P. (Ed.). (2008). *Internet Message Format* (RFC 5322). https://doi.org/10.17487/RFC5322
+- Rodger, S. H. (2018). *JFLAP* (versión 7.1) [Software]. Duke University. https://www.jflap.org
 - Thompson, K. (1968). Programming techniques: Regular expression search algorithm. *Communications of the
   ACM, 11*(6), 419-422. https://doi.org/10.1145/363347.363387
