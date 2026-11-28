@@ -16,6 +16,7 @@ from typing import Any, Callable, Optional
 import flet as ft
 
 from core.automata import Automata
+from core.pila import AutomataPila
 from ia.contexto import describir_automata
 from ia.conversacion import Conversacion
 from ui.tema import T
@@ -42,6 +43,9 @@ class Estado:
     automatas: list[Automata] = field(default_factory=list)
     indice: int = -1
     teclado: Optional[Callable[[Any], None]] = None
+    # Autómatas de pila de la sesión (Práctica 6); van aparte de los finitos.
+    pilas: list[AutomataPila] = field(default_factory=list)
+    indice_pila: int = -1
     ancho: float = 1440.0
     # Asistente de IA: la conversación sobrevive a la navegación; cada pantalla
     # registra en ``contexto_ia`` una función que describe lo que se ve.

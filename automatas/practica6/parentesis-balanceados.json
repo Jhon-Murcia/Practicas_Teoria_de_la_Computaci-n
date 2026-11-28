@@ -1,0 +1,48 @@
+{
+  "tipo": "automata_de_pila",
+  "nombre": "Paréntesis balanceados",
+  "descripcion": "Acepta por pila vacía: cada P es un paréntesis abierto; al final se retira Z con una transición λ.",
+  "estados": [
+    "q"
+  ],
+  "inicial": "q",
+  "aceptacion": [],
+  "simbolo_inicial_pila": "Z",
+  "criterio": "vacia",
+  "transiciones": [
+    {
+      "origen": "q",
+      "lee": "(",
+      "saca": "Z",
+      "mete": "PZ",
+      "destino": "q"
+    },
+    {
+      "origen": "q",
+      "lee": "(",
+      "saca": "P",
+      "mete": "PP",
+      "destino": "q"
+    },
+    {
+      "origen": "q",
+      "lee": ")",
+      "saca": "P",
+      "mete": "",
+      "destino": "q"
+    },
+    {
+      "origen": "q",
+      "lee": "",
+      "saca": "Z",
+      "mete": "",
+      "destino": "q"
+    }
+  ],
+  "posiciones": {
+    "q": [
+      90.0,
+      90.0
+    ]
+  }
+}

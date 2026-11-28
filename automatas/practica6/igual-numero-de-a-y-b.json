@@ -1,0 +1,76 @@
+{
+  "tipo": "automata_de_pila",
+  "nombre": "Igual número de a que de b",
+  "descripcion": "La pila guarda cuántas a o b sobran; cuando vuelve a quedar sólo Z, están empatadas.",
+  "estados": [
+    "q0",
+    "q1"
+  ],
+  "inicial": "q0",
+  "aceptacion": [
+    "q1"
+  ],
+  "simbolo_inicial_pila": "Z",
+  "criterio": "final",
+  "transiciones": [
+    {
+      "origen": "q0",
+      "lee": "a",
+      "saca": "Z",
+      "mete": "AZ",
+      "destino": "q0"
+    },
+    {
+      "origen": "q0",
+      "lee": "a",
+      "saca": "A",
+      "mete": "AA",
+      "destino": "q0"
+    },
+    {
+      "origen": "q0",
+      "lee": "a",
+      "saca": "B",
+      "mete": "",
+      "destino": "q0"
+    },
+    {
+      "origen": "q0",
+      "lee": "b",
+      "saca": "Z",
+      "mete": "BZ",
+      "destino": "q0"
+    },
+    {
+      "origen": "q0",
+      "lee": "b",
+      "saca": "B",
+      "mete": "BB",
+      "destino": "q0"
+    },
+    {
+      "origen": "q0",
+      "lee": "b",
+      "saca": "A",
+      "mete": "",
+      "destino": "q0"
+    },
+    {
+      "origen": "q0",
+      "lee": "",
+      "saca": "Z",
+      "mete": "Z",
+      "destino": "q1"
+    }
+  ],
+  "posiciones": {
+    "q0": [
+      90.0,
+      90.0
+    ],
+    "q1": [
+      260.0,
+      90.0
+    ]
+  }
+}

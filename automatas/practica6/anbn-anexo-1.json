@@ -1,0 +1,67 @@
+{
+  "tipo": "automata_de_pila",
+  "nombre": "aⁿbⁿ, n ≥ 1",
+  "descripcion": "El ejemplo del Anexo 1: X marca el fondo y cada Y es una a que espera su b.",
+  "estados": [
+    "q0",
+    "q1",
+    "q2"
+  ],
+  "inicial": "q0",
+  "aceptacion": [
+    "q2"
+  ],
+  "simbolo_inicial_pila": "X",
+  "criterio": "final",
+  "transiciones": [
+    {
+      "origen": "q0",
+      "lee": "a",
+      "saca": "X",
+      "mete": "YX",
+      "destino": "q0"
+    },
+    {
+      "origen": "q0",
+      "lee": "a",
+      "saca": "Y",
+      "mete": "YY",
+      "destino": "q0"
+    },
+    {
+      "origen": "q0",
+      "lee": "b",
+      "saca": "Y",
+      "mete": "",
+      "destino": "q1"
+    },
+    {
+      "origen": "q1",
+      "lee": "b",
+      "saca": "Y",
+      "mete": "",
+      "destino": "q1"
+    },
+    {
+      "origen": "q1",
+      "lee": "",
+      "saca": "X",
+      "mete": "X",
+      "destino": "q2"
+    }
+  ],
+  "posiciones": {
+    "q0": [
+      90.0,
+      90.0
+    ],
+    "q1": [
+      260.0,
+      90.0
+    ],
+    "q2": [
+      430.0,
+      90.0
+    ]
+  }
+}

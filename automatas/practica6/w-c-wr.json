@@ -1,0 +1,74 @@
+{
+  "tipo": "automata_de_pila",
+  "nombre": "w c wᴿ (marca central)",
+  "descripcion": "Determinista: apila la primera mitad, la c marca el centro y después compara con el tope.",
+  "estados": [
+    "q0",
+    "q1",
+    "q2"
+  ],
+  "inicial": "q0",
+  "aceptacion": [
+    "q2"
+  ],
+  "simbolo_inicial_pila": "Z",
+  "criterio": "final",
+  "transiciones": [
+    {
+      "origen": "q0",
+      "lee": "a",
+      "saca": "",
+      "mete": "A",
+      "destino": "q0"
+    },
+    {
+      "origen": "q0",
+      "lee": "b",
+      "saca": "",
+      "mete": "B",
+      "destino": "q0"
+    },
+    {
+      "origen": "q0",
+      "lee": "c",
+      "saca": "",
+      "mete": "",
+      "destino": "q1"
+    },
+    {
+      "origen": "q1",
+      "lee": "a",
+      "saca": "A",
+      "mete": "",
+      "destino": "q1"
+    },
+    {
+      "origen": "q1",
+      "lee": "b",
+      "saca": "B",
+      "mete": "",
+      "destino": "q1"
+    },
+    {
+      "origen": "q1",
+      "lee": "",
+      "saca": "Z",
+      "mete": "Z",
+      "destino": "q2"
+    }
+  ],
+  "posiciones": {
+    "q0": [
+      90.0,
+      90.0
+    ],
+    "q1": [
+      260.0,
+      90.0
+    ],
+    "q2": [
+      430.0,
+      90.0
+    ]
+  }
+}

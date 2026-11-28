@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--Created with AutómataLab.-->
+<structure>
+	<type>pda</type>
+	<automaton>
+		<!--Lista de estados.-->
+		<state id="0" name="q">
+			<x>90.0</x>
+			<y>90.0</y>
+			<initial />
+		</state>
+		<!--Lista de transiciones.-->
+		<transition>
+			<from>0</from>
+			<to>0</to>
+			<read>(</read>
+			<pop>Z</pop>
+			<push>PZ</push>
+		</transition>
+		<transition>
+			<from>0</from>
+			<to>0</to>
+			<read>(</read>
+			<pop>P</pop>
+			<push>PP</push>
+		</transition>
+		<transition>
+			<from>0</from>
+			<to>0</to>
+			<read>)</read>
+			<pop>P</pop>
+			<push />
+		</transition>
+		<transition>
+			<from>0</from>
+			<to>0</to>
+			<read />
+			<pop>Z</pop>
+			<push />
+		</transition>
+	</automaton>
+</structure>
