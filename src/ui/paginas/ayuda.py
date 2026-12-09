@@ -123,6 +123,24 @@ SECCIONES: list[tuple[str, object, str]] = [
 """,
     ),
     (
+        "Gramáticas y autómatas de pila (Práctica 7)", ft.Icons.ACCOUNT_TREE,
+        """
+* Una producción por línea, con **una sola variable** a la izquierda: `S -> aSb | λ`. Las variables son
+  letras mayúsculas o nombres entre corchetes (`[q0,Z,q1]`); todo lo demás es terminal. El símbolo
+  inicial es la variable de la primera línea.
+* **Gramática → autómata de pila**: transición inicial `λ, Z / SZ`, una transición `λ, A / α` por cada
+  producción, una `a, a / λ` por cada terminal y la salida `λ, Z / Z` al estado final. Cada transición
+  lleva un número y un color, los mismos en la tabla, el diagrama y el recorrido.
+* La misma cadena se procesa con el **analizador de la gramática** (Earley, siempre decide y da la
+  derivación por la izquierda) y con el **simulador de pila** de la Práctica 6.
+* El **reporte por cadena** marca *coinciden*, *inconcluso* (algún modelo llegó a su límite de
+  exploración) o *discrepancia*. Una discrepancia refuta la equivalencia.
+* **Autómata de pila → gramática**: construcción de las triplas `[p,X,q]`. Si el autómata acepta por
+  estado final, antes se convierte a pila vacía con un fondo nuevo y un estado que vacía la pila.
+* JFLAP toma **S** como símbolo inicial: al exportar a `.jff` se renombra si hace falta.
+""",
+    ),
+    (
         "Validación de varias cadenas", ft.Icons.PLAYLIST_ADD_CHECK,
         """
 * En *Simulación → Varias cadenas* escriba una cadena por línea o cargue un archivo `.txt`

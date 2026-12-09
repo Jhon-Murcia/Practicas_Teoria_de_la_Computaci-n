@@ -229,19 +229,21 @@ def transiciones_texto(a: AutomataPila) -> str:
 # Dibujo: el mismo lienzo y la misma disposición de la Práctica 5
 # ---------------------------------------------------------------------------
 
-def grafo(a: AutomataPila) -> Automata:
+def grafo(a: AutomataPila, numeros: Optional[dict[TransicionPila, int]] = None) -> Automata:
     """El diagrama del autómata de pila como grafo dirigido para el lienzo.
 
     Cada arista lleva como «símbolos» las etiquetas ``lee, saca / mete`` de sus
-    transiciones. El diccionario de posiciones es el mismo objeto, así que al
-    arrastrar un estado en el lienzo se mueve también en el autómata de pila.
+    transiciones; con ``numeros`` cada etiqueta empieza con el número de su
+    transición (Práctica 7). El diccionario de posiciones es el mismo objeto, así
+    que al arrastrar un estado en el lienzo se mueve también en el autómata de pila.
     """
     g = Automata(nombre=a.nombre)
     g.estados = list(a.estados)
     g.inicial = a.inicial
     g.aceptacion = set(a.aceptacion)
     for t in a.transiciones:
-        g.transiciones.setdefault((t.origen, t.etiqueta), set()).add(t.destino)
+        etiqueta = f"{numeros[t]}) {t.etiqueta}" if numeros and t in numeros else t.etiqueta
+        g.transiciones.setdefault((t.origen, etiqueta), set()).add(t.destino)
     # Se calculan las posiciones que falten (procedimiento por capas de la
     # Práctica 5) y se comparte el diccionario con el autómata de pila.
     g.posiciones = dict(a.posiciones)

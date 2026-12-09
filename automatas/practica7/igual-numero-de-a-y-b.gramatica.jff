@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--Created with AutómataLab.-->
+<structure>
+	<type>grammar</type>
+	<!--Lista de producciones; el símbolo inicial es el lado izquierdo de la primera.-->
+	<production>
+		<left>S</left>
+		<right>aSbS</right>
+	</production>
+	<production>
+		<left>S</left>
+		<right>bSaS</right>
+	</production>
+	<production>
+		<left>S</left>
+		<right />
+	</production>
+</structure>

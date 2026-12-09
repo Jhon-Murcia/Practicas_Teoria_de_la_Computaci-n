@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--Created with AutómataLab.-->
+<structure>
+	<type>grammar</type>
+	<!--Lista de producciones; el símbolo inicial es el lado izquierdo de la primera.-->
+	<production>
+		<left>S</left>
+		<right>A</right>
+	</production>
+	<production>
+		<left>A</left>
+		<right>(BA</right>
+	</production>
+	<production>
+		<left>B</left>
+		<right>(BB</right>
+	</production>
+	<production>
+		<left>B</left>
+		<right>)</right>
+	</production>
+	<production>
+		<left>A</left>
+		<right />
+	</production>
+</structure>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--Created with AutómataLab.-->
+<structure>
+	<type>grammar</type>
+	<!--Lista de producciones; el símbolo inicial es el lado izquierdo de la primera.-->
+	<production>
+		<left>S</left>
+		<right>A</right>
+	</production>
+	<production>
+		<left>A</left>
+		<right>BC</right>
+	</production>
+	<production>
+		<left>D</left>
+		<right>aDE</right>
+	</production>
+	<production>
+		<left>F</left>
+		<right>aDG</right>
+	</production>
+	<production>
+		<left>B</left>
+		<right>aDH</right>
+	</production>
+	<production>
+		<left>D</left>
+		<right>bFE</right>
+	</production>
+	<production>
+		<left>F</left>
+		<right>bFG</right>
+	</production>
+	<production>
+		<left>B</left>
+		<right>bFH</right>
+	</production>
+	<production>
+		<left>D</left>
+		<right>cE</right>
+	</production>
+	<production>
+		<left>F</left>
+		<right>cG</right>
+	</production>
+	<production>
+		<left>B</left>
+		<right>cH</right>
+	</production>
+	<production>
+		<left>E</left>
+		<right>a</right>
+	</production>
+	<production>
+		<left>G</left>
+		<right>b</right>
+	</production>
+	<production>
+		<left>H</left>
+		<right>I</right>
+	</production>
+	<production>
+		<left>I</left>
+		<right />
+	</production>
+	<production>
+		<left>C</left>
+		<right />
+	</production>
+</structure>

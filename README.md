@@ -32,12 +32,13 @@ Este README es la documentación del proyecto.
 6. [Práctica 4: expresiones regulares y validadores](#práctica-4-expresiones-regulares-y-validadores)
 7. [Práctica 5: visualización de autómatas](#práctica-5-visualización-de-autómatas)
 8. [Práctica 6: autómatas de pila](#práctica-6-autómatas-de-pila)
-9. [Asistente de IA y sección de práctica](#asistente-de-ia-y-sección-de-práctica)
-10. [Despliegue en Render](#despliegue-en-render)
-11. [Entorno: Docker y tres versiones de Python](#entorno-docker-y-tres-versiones-de-python)
-12. [Pruebas](#pruebas)
-13. [Estructura del proyecto](#estructura-del-proyecto)
-14. [Referencias](#referencias)
+9. [Práctica 7: gramáticas y autómatas de pila](#práctica-7-gramáticas-y-autómatas-de-pila)
+10. [Asistente de IA y sección de práctica](#asistente-de-ia-y-sección-de-práctica)
+11. [Despliegue en Render](#despliegue-en-render)
+12. [Entorno: Docker y tres versiones de Python](#entorno-docker-y-tres-versiones-de-python)
+13. [Pruebas](#pruebas)
+14. [Estructura del proyecto](#estructura-del-proyecto)
+15. [Referencias](#referencias)
 
 ---
 
@@ -147,6 +148,7 @@ El menú de la izquierda tiene estas secciones:
 | Simulación | Probar cadenas paso a paso |
 | Archivos | Abrir y guardar autómatas en `.jff`, `.json` y `.xml` |
 | Autómatas de pila | Definir, dibujar y simular autómatas de pila |
+| Gramáticas | Convertir gramáticas en autómatas de pila y al revés, y comparar los dos modelos |
 | Conversiones | λ-clausura, quitar transiciones λ, construcción de subconjuntos y autómata → expresión regular |
 | Minimización | AFD mínimo y comparar si dos autómatas son equivalentes |
 | Expresiones regulares | De expresión regular a autómata y al revés |
@@ -558,6 +560,200 @@ pytest -q tests/test_pila.py
 
 ---
 
+## Práctica 7: gramáticas y autómatas de pila
+
+Se agregó la sección **Gramáticas**, en el grupo *Autómatas* del menú. Tiene dos pestañas: **Gramática →
+autómata de pila** y **Autómata de pila → gramática**. Reutiliza el lienzo de la Práctica 5 y el
+simulador de la Práctica 6, que ahora es un componente compartido por las dos pantallas. Toda la lógica
+está en Python puro, separada de la interfaz.
+
+### Índice de evidencias
+
+| Archivo | Qué contiene |
+|---|---|
+| `src/core/gramatica.py` | Gramáticas, lectura del texto, analizador de Earley y derivación por la izquierda |
+| `src/core/ejemplos_gramatica.py` | Las cinco gramáticas de ejemplo y el autómata de pila del ejemplo de clase |
+| `src/algoritmos/gic_ap.py` | Conversión gramática → autómata de pila y reporte de comparación por cadena |
+| `src/algoritmos/ap_gic.py` | Conversión autómata de pila → gramática (construcción de las triplas) |
+| `src/formatos/gramatica_fmt.py` | Gramáticas en `.jff` de JFLAP |
+| `src/ui/paginas/gramatica.py` | La pantalla |
+| `src/ui/componentes/simulador_pila.py` | La simulación gráfica compartida con la Práctica 6 |
+| `automatas/practica7/*.gramatica.jff` | Las gramáticas de ejemplo |
+| `automatas/practica7/*.ap.jff` | El autómata de pila que construye este programa para cada gramática |
+| `automatas/practica7/*.ap-jflap.jff` | El autómata de pila que construye JFLAP con su conversión LL |
+| `automatas/practica7/ejemplo-de-clase.ap-original.jff` | El autómata de partida del ejemplo de clase |
+| `automatas/practica7/*.cadenas.txt`, `*.jflap.txt` | Las cadenas de prueba y los resultados de JFLAP |
+| `automatas/practica7/inversa/` | Las gramáticas que salen de los autómatas de la Práctica 6, con sus resultados en JFLAP |
+| `herramientas/casos_practica7.py` | Exporta todo lo anterior |
+| `herramientas/jflap/ResultadosGramaticaJFLAP.java` | Corre el analizador y la conversión de JFLAP |
+| `tests/test_gramatica.py` | Las pruebas de esta práctica |
+
+### Cómo se escribe una gramática
+
+Una producción por línea, con **una sola variable** a la izquierda y las alternativas separadas por `|`:
+
+```
+S -> aSb | λ
+```
+
+- Las variables son letras mayúsculas (`S`, `A`…) o nombres entre corchetes (`[q0,Z,q1]`); cualquier
+  otro carácter es un terminal. Los espacios no cuentan.
+- `λ` (o `ε`, o un lado derecho vacío) es la cadena vacía. Se acepta `->` o `→`.
+- El símbolo inicial es la variable de la primera línea.
+
+Si a la izquierda hay más de un símbolo, o algo que no es una variable, el programa dice en qué línea
+está el problema. En **Cargar ejemplo** están las cinco gramáticas:
+
+| Ejemplo | Gramática | Qué muestra |
+|---|---|---|
+| Ejemplo de clase | `S -> aSb \| λ` | Acepta λ, ab y aabb; rechaza abab y aabbab |
+| Paréntesis balanceados | `S -> (S)S \| λ` | Producciones λ |
+| Palíndromos | `S -> aSa \| bSb \| a \| b \| λ` | Varias producciones para una variable |
+| Igual número de a y b | `S -> aSbS \| bSaS \| λ` | Una gramática ambigua |
+| Expresiones aritméticas | `S -> S+T \| T`, `T -> T*F \| F`, `F -> (S) \| i` | Recursión por la izquierda: hay cadenas inconclusas |
+
+### Gramática → autómata de pila
+
+Se usa la construcción de Hopcroft, Motwani y Ullman (2007, sec. 6.3.1), con los tres estados de la
+conversión LL de JFLAP. El autómata simula una **derivación por la izquierda**: la pila guarda lo que falta
+derivar.
+
+| # | Tipo | Transición | Qué hace |
+|---|---|---|---|
+| 1 | Inicial | `q0, λ, Z / SZ -> q1` | Pone el símbolo inicial S sobre el fondo Z |
+| una por producción A → α | Producción | `q1, λ, A / α -> q1` | Si A está en el tope, lo cambia por α sin leer entrada |
+| una por terminal a | Lectura | `q1, a, a / λ -> q1` | Si el tope es a y la entrada sigue con a, lo lee y lo desapila |
+| la última | Salida | `q1, λ, Z / Z -> q2` | Si sólo queda el fondo, pasa al estado final q2 |
+
+**Criterio de aceptación**: estado final (q2), con toda la cadena leída. Z se conserva al salir, igual
+que en JFLAP. Si la gramática ya usa la variable Z, el fondo pasa a ser otro símbolo (`$`).
+
+En la pantalla, la tabla **Conversión** muestra cada transición con su **número y su color** (inicial,
+producción, lectura o salida) y la producción de la que sale. El mismo número aparece en la etiqueta del
+diagrama y en la tabla del recorrido.
+
+Con el ejemplo de clase sale:
+
+| # | Tipo | Producción | Transición |
+|---|---|---|---|
+| 1 | Inicial | — | `q0, λ, Z / SZ -> q1` |
+| 2 | Producción | S → aSb | `q1, λ, S / aSb -> q1` |
+| 3 | Producción | S → λ | `q1, λ, S / λ -> q1` |
+| 4 | Lectura | — | `q1, a, a / λ -> q1` |
+| 5 | Lectura | — | `q1, b, b / λ -> q1` |
+| 6 | Salida | — | `q1, λ, Z / Z -> q2` |
+
+### Simulación y comparación
+
+En **Misma cadena en el autómata de pila** se escribe una cadena y se pulsa **Simular**. La cadena se
+procesa con los dos modelos:
+
+- **Analizador de la gramática.** Usa el algoritmo de Earley (1970), con el ajuste de Aycock y Horspool
+  (2002) para las producciones λ. Funciona con cualquier gramática independiente del contexto, también
+  las recursivas por la izquierda y las ambiguas, y **siempre decide**. Si la cadena se acepta, muestra la
+  **derivación por la izquierda** y qué producción se usó en cada paso.
+- **Simulador de pila de la Práctica 6.** Sigue todos los recorridos a la vez (transiciones λ incluidas).
+  En el lienzo se avanza o retrocede **por transición** y se ven el estado, la entrada pendiente, el tope
+  y el contenido de la pila. La pestaña *Configuraciones* muestra las alternativas exploradas.
+
+El **Reporte por cadena** procesa una lista de cadenas con los dos modelos y da un veredicto por cadena:
+
+| Veredicto | Cuándo |
+|---|---|
+| coinciden | los dos modelos dan el mismo resultado |
+| inconcluso | algún modelo llegó a su límite de exploración sin aceptar |
+| discrepancia | dos resultados concluyentes distintos: refuta la equivalencia |
+
+Las coincidencias respaldan los casos probados; la equivalencia en general la justifica la construcción.
+El reporte se descarga en Markdown con **Descargar reporte**.
+
+Ejemplo con la gramática recursiva por la izquierda. El autómata puede expandir `S → S+T` sin fin con
+transiciones λ, así que en algunas cadenas rechazadas la búsqueda llega al límite y el resultado es
+*inconcluso*. JFLAP se comporta igual: su simulador también se detiene en esas cadenas. El analizador de
+Earley, en cambio, las decide todas.
+
+### Autómata de pila → gramática (puntaje adicional)
+
+En la segunda pestaña se elige un autómata de pila de la sesión, como los de la Práctica 6 o los que se
+definan allí. La gramática se obtiene con la **construcción de las triplas** (Hopcroft et al., 2007, sec.
+6.3.2): la variable `[p,X,q]` genera exactamente las cadenas que llevan del estado p al q y, en el camino,
+retiran X de la pila.
+
+Antes se **normaliza** el autómata, sin cambiar su lenguaje, y la pantalla explica qué se hizo:
+
+1. **Criterio de aceptación.** La construcción describe la aceptación por **pila vacía**. Si el autómata
+   acepta por estado final:
+   - se agrega un fondo nuevo `#` y un estado inicial `i0`, que pone Z encima (`λ, # / Z#`). Así la pila
+     nunca se vacía por accidente;
+   - desde cada estado final se pasa con λ a un estado `v`, que desapila todo.
+
+   La pila queda vacía exactamente cuando el autómata original llegaba a un estado final después de leer
+   toda la cadena. Si el autómata ya acepta por pila vacía, se deja igual.
+2. **Cada transición retira un símbolo.** Las que no retiraban nada (`saca = λ`) se cambian por una por cada
+   símbolo de la pila. Las que retiraban varios se dividen en pasos λ.
+
+Luego cada transición `p, a, X / Y1…Yk -> q` aporta `[p,X,rk] → a[q,Y1,r1]…[r(k-1),Yk,rk]` para toda
+elección de estados r1…rk. Con k = 0 aporta `[p,X,q] → a`. El símbolo inicial es S, con `S → [q0,Z0,r]`
+para cada estado r. La tabla **Qué producciones aporta cada transición** lo muestra transición por
+transición. Al final se quitan los símbolos inútiles: con el autómata del ejemplo de clase salen 98
+producciones y quedan 10.
+
+La gramática obtenida se puede llevar a la primera pestaña, para convertirla otra vez y comparar, y
+también exportar a `.jff`. Como JFLAP sólo admite variables de una letra y toma **S** como símbolo
+inicial, al exportar se renombran las triplas y se indica la correspondencia.
+
+### Archivos y JFLAP
+
+Las gramáticas se importan y exportan en `.jff` de JFLAP, y el autómata obtenido también se exporta en
+`.jff`. JFLAP toma **S** como símbolo inicial, así que si la gramática empieza con otra variable, al
+exportar se intercambian los nombres.
+
+### Pruebas y comparación con JFLAP
+
+Las pruebas están en `tests/test_gramatica.py` y corren en la integración continua con Python 3.11, 3.12 y
+3.13:
+
+- **Lectura**: gramáticas válidas e inválidas (más de una variable a la izquierda, sin flecha, corchete sin
+  cerrar) y quitar símbolos inútiles.
+- **Analizador**: cada gramática genera exactamente su lenguaje, comparado con una definición escrita
+  aparte, en todas las cadenas hasta longitud 8 (4 si hay más de dos terminales). Esto cubre aceptación,
+  rechazo y λ. Cada derivación sustituye siempre la variable de más a la izquierda y termina en la
+  cadena. También se prueban recursión por la izquierda y ciclos de producciones unitarias.
+- **Conversión**: la tabla del ejemplo de clase sale exactamente como arriba, y los tres modelos del
+  ejemplo de clase aceptan λ, ab y aabb y rechazan abab y aabbab. La gramática y su autómata nunca dan
+  resultados concluyentes distintos.
+- **Reporte**: se prueban los tres veredictos. Por ejemplo, la gramática del ejemplo de clase y el
+  autómata aⁿbⁿ de la Práctica 6 (que exige n ≥ 1) discrepan en λ.
+- **Conversión inversa**: con los seis autómatas (los cinco de la Práctica 6 y el del ejemplo de clase),
+  el autómata normalizado y la gramática obtenida aceptan exactamente las mismas cadenas que el original.
+- **Comparación con JFLAP**, en todas las cadenas de los `.jflap.txt` (unas 1 400):
+  - el analizador de Earley da lo mismo que el analizador de fuerza bruta de JFLAP;
+  - el autómata de este programa y el que construye JFLAP dan lo mismo que el simulador de JFLAP cuando
+    los dos resultados son concluyentes;
+  - las gramáticas de la conversión inversa dan lo mismo en JFLAP que los autómatas de la Práctica 6.
+
+**Cómo se obtuvieron los resultados de JFLAP.** `herramientas/jflap/ResultadosGramaticaJFLAP.java` carga
+cada gramática con las clases de JFLAP 7.1 y, para cada cadena:
+
+- la analiza con `BruteParser`, el mismo de *Input → Multiple Brute Force Parse*;
+- la convierte con `CFGToPDALLConverter`, el mismo de *Convert → Convert CFG to PDA (LL)*, guarda el
+  autómata en `*.ap-jflap.jff` y lo simula con `PDAStepByStateSimulator`.
+
+Si JFLAP no termina en 10 segundos, o pide confirmación para seguir buscando, se anota `limite`. Para
+volver a generar los resultados:
+
+```powershell
+python herramientas/casos_practica7.py C:\ruta\a\JFLAP7.1.jar
+```
+
+Para correr sólo las pruebas de esta práctica:
+
+```powershell
+pytest -q tests/test_gramatica.py
+```
+
+---
+
 ## Asistente de IA y sección de práctica
 
 ### Asistente
@@ -659,16 +855,16 @@ Dos cosas que pasaron y vale la pena anotar:
 También hay integración continua con GitHub Actions (`.github/workflows/pruebas.yml`), que corre las
 pruebas con las tres versiones en cada push y Pull Request.
 
-Cada práctica se trabajó en su propia rama (`practica1` a `practica6`) y entró a `main` por Pull
-Request. Desde la Práctica 3, cada entrega se marca con su etiqueta (`practica3` a `practica6`). Como
+Cada práctica se trabajó en su propia rama (`practica1` a `practica7`) y entró a `main` por Pull
+Request. Desde la Práctica 3, cada entrega se marca con su etiqueta (`practica3` a `practica7`). Como
 las ramas se llaman igual que las etiquetas, para subir una etiqueta hay que usar el nombre completo:
-`git push origin refs/tags/practica6`.
+`git push origin refs/tags/practica7`.
 
 ---
 
 ## Pruebas
 
-Se usan pruebas con pytest (cerca de 750). Algunas de las más importantes:
+Se usan pruebas con pytest (más de 800). Algunas de las más importantes:
 
 - Cadenas y lenguajes: cadena vacía, alfabeto de un símbolo, Σ* contra Σ⁺ en longitud 0 y el límite de
   200 000 cadenas.
@@ -683,6 +879,8 @@ Se usan pruebas con pytest (cerca de 750). Algunas de las más importantes:
   (ver la Práctica 5).
 - Autómatas de pila: operaciones de pila, transiciones λ, aceptación con los dos criterios y los mismos
   resultados que JFLAP (ver la Práctica 6).
+- Gramáticas: analizador, conversiones en los dos sentidos, reporte por cadena y los mismos resultados
+  que JFLAP (ver la Práctica 7).
 - IA: se prueba con un cliente simulado, sin conectarse a internet.
 
 ```bash
@@ -697,15 +895,16 @@ pytest -q
 src/
   app.py            arranque de la aplicación
   core/             cadenas, lenguajes, autómata, simulación, expresiones regulares, ejemplos,
-                    disposición de los estados, cuadros de la animación y autómatas de pila
-  formatos/         .jff, .json y .xml (también .jff y .json de autómatas de pila)
+                    disposición de los estados, cuadros de la animación, autómatas de pila y
+                    gramáticas con su analizador
+  formatos/         .jff, .json y .xml (también autómatas de pila y gramáticas)
   algoritmos/       λ-clausura, quitar λ, subconjuntos, minimización, equivalencia,
-                    eliminación de estados, Thompson y validadores
+                    eliminación de estados, Thompson, validadores y gramática ↔ autómata de pila
   practica/         ejercicios y su calificación automática
   ia/               conexión con el modelo (Groq), instrucciones del asistente y contexto de pantalla
   ui/               interfaz (menú, editor, simulación, etc.)
 tests/              pruebas con pytest
-automatas/          ejemplos en .jff, .json y .xml, el autómata TCP y los autómatas de pila
+automatas/          ejemplos en .jff, .json y .xml, el autómata TCP, autómatas de pila y gramáticas
 herramientas/       exportar ejemplos y obtener los resultados de JFLAP
 entorno/            Dockerfile y compose.yml
 render.yaml         despliegue en Render
@@ -718,10 +917,14 @@ sin abrir la interfaz.
 
 ## Referencias
 
+- Aycock, J., y Horspool, R. N. (2002). Practical Earley parsing. *The Computer Journal, 45*(6), 620-630.
+  https://doi.org/10.1093/comjnl/45.6.620
 - Berners-Lee, T., Fielding, R., y Masinter, L. (2005). *Uniform Resource Identifier (URI): Generic Syntax*
   (RFC 3986). https://doi.org/10.17487/RFC3986
 - Brzozowski, J. A., y McCluskey, E. J. (1963). Signal flow graph techniques for sequential circuit state
   diagrams. *IEEE Transactions on Electronic Computers, EC-12*(2), 67-76. https://doi.org/10.1109/PGEC.1963.263416
+- Earley, J. (1970). An efficient context-free parsing algorithm. *Communications of the ACM, 13*(2),
+  94-102. https://doi.org/10.1145/362007.362035
 - Flet. (2026). *Flet 0.86.5*. https://pypi.org/project/flet/0.86.5/
 - Groq. (2026). *GroqCloud documentation*. https://console.groq.com/docs
 - Hopcroft, J. E., Motwani, R., y Ullman, J. D. (2007). *Introduction to automata theory, languages, and

@@ -17,11 +17,11 @@ import flet as ft
 from ui.componentes.asistente import PanelAsistente
 from ui.estado import Estado
 from ui.tema import CLARO, FUENTES, OSCURO, RADIO_CHICO, T, alfa, tema_flet
-from ui.paginas import (archivos, ayuda, cadenas, conversiones, editor, expresiones, inicio, lenguajes,
+from ui.paginas import (archivos, ayuda, cadenas, conversiones, editor, expresiones, gramatica, inicio, lenguajes,
                         minimizacion, pila, practica, simulacion, validadores)
 
 NOMBRE_APP = "AutómataLab"
-VERSION = "6.0"
+VERSION = "7.0"
 
 
 @dataclass(frozen=True)
@@ -51,6 +51,8 @@ MODULOS: list[Modulo] = [
            "Autómatas", archivos.construir, "Importar y exportar .jff, .json y .xml"),
     Modulo("pila", "Autómatas de pila", ft.Icons.LAYERS_OUTLINED, ft.Icons.LAYERS_ROUNDED,
            "Autómatas", pila.construir, "Definir y simular autómatas de pila"),
+    Modulo("gramatica", "Gramáticas", ft.Icons.ACCOUNT_TREE_OUTLINED, ft.Icons.ACCOUNT_TREE_ROUNDED,
+           "Autómatas", gramatica.construir, "Gramática ↔ autómata de pila y comparación por cadena"),
     Modulo("conversiones", "Conversiones", ft.Icons.TRANSFORM_OUTLINED, ft.Icons.TRANSFORM_ROUNDED,
            "Algoritmos", conversiones.construir, "λ-clausura, eliminación de λ, subconjuntos y AFD → ER"),
     Modulo("minimizacion", "Minimización", ft.Icons.COMPRESS_OUTLINED, ft.Icons.COMPRESS_ROUNDED,
