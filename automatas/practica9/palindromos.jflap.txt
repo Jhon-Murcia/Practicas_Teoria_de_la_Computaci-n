@@ -1,0 +1,8 @@
+# Resultados de JFLAP 7.1 (TMSimulator, paso a paso) para palindromos.jff
+# Límite de pasos: 1000. Columnas: cadena, resultado, pasos, cinta final
+abba	acepta	15	λ
+aba	acepta	10	λ
+b	acepta	3	λ
+ab	rechaza	3	b
+abb	rechaza	4	bb
+baa	rechaza	4	aa

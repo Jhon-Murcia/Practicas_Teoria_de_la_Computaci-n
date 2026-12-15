@@ -61,6 +61,8 @@ SUGERENCIAS: dict[str, list[str]] = {
                   "¿Qué significa que una cadena quede inconclusa?"],
     "turing": ["¿Qué hace la máquina en este paso?", "¿Por qué el resultado es inconcluso y no un rechazo?",
                "¿Cómo funciona la máquina universal con el código binario?"],
+    "mtu": ["¿Qué está haciendo la MTU en este paso?", "¿Qué hace universal a una máquina de Turing?",
+            "¿Cómo se representa la cinta de M en la cinta 2?"],
     "practica": ["Dame una pista para el ejercicio actual", "¿Cómo empiezo a pensar los estados?",
                  "¿Qué cadenas debería probar antes de evaluar?"],
     "ayuda": ["¿Cómo agrego una transición λ en el editor?", "¿Cómo exporto un autómata a JFLAP?"],

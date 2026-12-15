@@ -18,10 +18,10 @@ from ui.componentes.asistente import PanelAsistente
 from ui.estado import Estado
 from ui.tema import CLARO, FUENTES, OSCURO, RADIO_CHICO, T, alfa, tema_flet
 from ui.paginas import (archivos, ayuda, cadenas, conversiones, editor, expresiones, gramatica, inicio, lenguajes,
-                        minimizacion, pila, practica, simulacion, turing, validadores)
+                        minimizacion, mtu, pila, practica, simulacion, turing, validadores)
 
 NOMBRE_APP = "AutómataLab"
-VERSION = "8.0"
+VERSION = "9.0"
 
 
 @dataclass(frozen=True)
@@ -55,6 +55,8 @@ MODULOS: list[Modulo] = [
            "Autómatas", gramatica.construir, "Gramática ↔ autómata de pila y comparación por cadena"),
     Modulo("turing", "Máquinas de Turing", ft.Icons.MEMORY_OUTLINED, ft.Icons.MEMORY_ROUNDED,
            "Autómatas", turing.construir, "Definir y simular máquinas de Turing; máquina universal"),
+    Modulo("mtu", "Máquina universal", ft.Icons.DEVELOPER_BOARD_OUTLINED, ft.Icons.DEVELOPER_BOARD,
+           "Autómatas", mtu.construir, "Decodificar ⟨M, w⟩ y ejecutar la MTU de cuatro cintas"),
     Modulo("conversiones", "Conversiones", ft.Icons.TRANSFORM_OUTLINED, ft.Icons.TRANSFORM_ROUNDED,
            "Algoritmos", conversiones.construir, "λ-clausura, eliminación de λ, subconjuntos y AFD → ER"),
     Modulo("minimizacion", "Minimización", ft.Icons.COMPRESS_OUTLINED, ft.Icons.COMPRESS_ROUNDED,

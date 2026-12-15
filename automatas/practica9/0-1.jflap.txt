@@ -1,0 +1,8 @@
+# Resultados de JFLAP 7.1 (TMSimulator, paso a paso) para 0-1.jff
+# Límite de pasos: 1000. Columnas: cadena, resultado, pasos, cinta final
+0011	acepta	5	0011
+000	acepta	4	000
+λ	acepta	1	λ
+10	rechaza	1	10
+0101	rechaza	2	0101
+110	rechaza	2	110

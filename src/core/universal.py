@@ -47,7 +47,11 @@ SEPARADOR = "111"
 
 
 class ErrorCodigo(ValueError):
-    """La cadena no es un código válido."""
+    """La cadena no es un código válido; ``posicion`` es el índice (desde 0) donde está el problema."""
+
+    def __init__(self, mensaje: str, posicion: Optional[int] = None):
+        super().__init__(mensaje)
+        self.posicion = posicion
 
 
 @dataclass
@@ -99,33 +103,67 @@ def codificar(m: MaquinaTuring, cadena: str) -> str:
     return maquina + SEPARADOR + codificar_entrada(cadena, n)
 
 
-def _bloques(texto: str, separador: str) -> list[int]:
+def normalizar_codigo(codigo: str) -> str:
+    """El código sin espacios ni saltos de línea; las posiciones de los errores se cuentan sobre él."""
+    return "".join(codigo.split())
+
+
+def _bloques(texto: str, inicio: int, que: str) -> list[int]:
+    """Lee bloques de ceros separados por un 1; ``inicio`` es la posición de ``texto`` en el código."""
     if texto == "":
         return []
-    partes = texto.split(separador)
-    if any(p == "" or set(p) != {"0"} for p in partes):
-        raise ErrorCodigo(f"«{texto}» no es una lista de bloques de ceros separados por {separador}.")
-    return [len(p) for p in partes]
+    numeros, pos = [], inicio
+    for k, parte in enumerate(texto.split("1"), start=1):
+        if parte == "":
+            raise ErrorCodigo(f"Posición {pos + 1}: {que} tiene un 1 de más (el bloque {k} está vacío).", pos)
+        numeros.append(len(parte))
+        pos += len(parte) + 1
+    return numeros
 
 
 def leer_codigo(codigo: str) -> tuple[list[tuple[int, int, int, int, int]], list[int], list[int]]:
-    """Separa el código en transiciones, estados de aceptación y entrada (todo como números)."""
-    codigo = "".join(codigo.split())
-    if set(codigo) - {"0", "1"}:
-        raise ErrorCodigo("El código sólo puede tener ceros y unos.")
-    partes = codigo.split(SEPARADOR)
-    if len(partes) != 3:
-        raise ErrorCodigo("El código debe tener tres partes separadas por 111: máquina, aceptación y entrada.")
-    transiciones = []
-    for t in (partes[0].split("11") if partes[0] else []):
-        numeros = _bloques(t, "1")
-        if len(numeros) != 5 or numeros[4] not in (1, 2):
-            raise ErrorCodigo(f"«{t}» no es una transición 0^i 1 0^j 1 0^k 1 0^l 1 0^m con m = 1 o 2.")
+    """Separa ⟨M, w⟩ en transiciones, estados de aceptación y entrada (todo como números).
+
+    Si el código está mal formado lanza :class:`ErrorCodigo` con la posición (contando desde 1)
+    del primer símbolo donde está el problema.
+    """
+    codigo = normalizar_codigo(codigo)
+    for i, c in enumerate(codigo):
+        if c not in "01":
+            raise ErrorCodigo(f"Posición {i + 1}: «{c}» no es 0 ni 1; el código sólo puede tener ceros y unos.", i)
+    marcas = []
+    pos = codigo.find(SEPARADOR)
+    while pos != -1 and len(marcas) < 3:
+        marcas.append(pos)
+        pos = codigo.find(SEPARADOR, pos + len(SEPARADOR))
+    if len(marcas) != 2:
+        donde = marcas[2] if len(marcas) > 2 else len(codigo)
+        raise ErrorCodigo(f"Posición {donde + 1}: el código debe tener tres partes separadas por 111 (máquina, "
+                          f"estados de aceptación y entrada) y tiene "
+                          f"{len(marcas) + 1 if len(marcas) < 3 else 'más de 3'} parte(s).", donde)
+    inicio_acept, inicio_entrada = marcas[0] + 3, marcas[1] + 3
+    maquina, aceptacion, entrada = codigo[:marcas[0]], codigo[inicio_acept:marcas[1]], codigo[inicio_entrada:]
+    transiciones: list[tuple[int, int, int, int, int]] = []
+    vistas: dict[tuple[int, int], int] = {}
+    pos = 0
+    for n, t in enumerate(maquina.split("11") if maquina else [], start=1):
+        numeros = _bloques(t, pos, f"la transición {n}")
+        if len(numeros) != 5:
+            raise ErrorCodigo(f"Posición {pos + 1}: la transición {n} tiene {len(numeros)} bloques de ceros y debe "
+                              "tener 5 (0^i 1 0^j 1 0^k 1 0^l 1 0^m).", pos)
+        if numeros[4] not in (1, 2):
+            p = pos + len(t) - numeros[4]
+            raise ErrorCodigo(f"Posición {p + 1}: el movimiento de la transición {n} es 0^{numeros[4]}; sólo existen "
+                              "0 (L) y 00 (R).", p)
+        clave = (numeros[0], numeros[1])
+        if clave in vistas:
+            raise ErrorCodigo(f"Posición {pos + 1}: la transición {n} es para q{clave[0]} con X{clave[1]}, igual que "
+                              f"la transición {vistas[clave]}: la máquina no es determinista.", pos)
+        vistas[clave] = n
         transiciones.append(tuple(numeros))
-    claves = [(i, j) for i, j, *_ in transiciones]
-    if len(claves) != len(set(claves)):
-        raise ErrorCodigo("Hay dos transiciones para el mismo estado y símbolo: la máquina no es determinista.")
-    return transiciones, _bloques(partes[1], "1"), _bloques(partes[2], "1")
+        pos += len(t) + 2
+    return (transiciones, _bloques(aceptacion, inicio_acept, "la lista de estados de aceptación"),
+            _bloques(entrada, inicio_entrada, "la entrada"))
 
 
 def decodificar(codigo: str) -> tuple[MaquinaTuring, str]:
@@ -178,11 +216,11 @@ class ResultadoUniversal:
 
 def ejecutar(codigo: str, limite: int = LIMITE_PASOS) -> ResultadoUniversal:
     """La universal: sólo recibe la cadena de ceros y unos."""
-    codigo = "".join(codigo.split())
-    leer_codigo(codigo)                               # valida el formato antes de empezar
-    maquina, aceptacion, entrada = codigo.split(SEPARADOR)
-    finales = set(_bloques(aceptacion, "1"))
-    cinta = list(_bloques(entrada, "1")) or [1]       # 1 es el blanco (X1)
+    codigo = normalizar_codigo(codigo)
+    _, aceptacion, entrada = leer_codigo(codigo)      # valida el formato antes de empezar
+    maquina = codigo[:codigo.find(SEPARADOR)]
+    finales = set(aceptacion)
+    cinta = list(entrada) or [1]                      # 1 es el blanco (X1)
     cabeza, estado = 0, 1
     pasos = [PasoUniversal(0, tuple(cinta), cabeza, estado, None, None)]
     cinta1 = "11" + maquina + "11"                    # bordes para buscar «11 0^i 1 0^j 1»

@@ -1,0 +1,20 @@
+# Resultados de JFLAP 7.1 (TMSimulator) de la MTU mtu.jff
+# Límite de pasos: 3000000. Columnas: máquina, entrada, resultado, pasos
+Palíndromos	abba	acepta	8684
+Palíndromos	aba	acepta	6292
+Palíndromos	b	acepta	3588
+Palíndromos	ab	rechaza	2951
+Palíndromos	abb	rechaza	3232
+Palíndromos	baa	rechaza	3884
+0*1*	0011	acepta	1361
+0*1*	000	acepta	1030
+0*1*	λ	acepta	784
+0*1*	10	rechaza	794
+0*1*	0101	rechaza	911
+0*1*	110	rechaza	999
+Suma binaria	1+1	acepta	28971
+Suma binaria	10+11	acepta	55561
+Suma binaria	0+0	acepta	18494
+Suma binaria	11+	rechaza	6510
+Suma binaria	+10	rechaza	5805
+Suma binaria	1+0+1	rechaza	6716

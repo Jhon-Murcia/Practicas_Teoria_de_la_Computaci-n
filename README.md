@@ -34,12 +34,13 @@ Este README es la documentación del proyecto.
 8. [Práctica 6: autómatas de pila](#práctica-6-autómatas-de-pila)
 9. [Práctica 7: gramáticas y autómatas de pila](#práctica-7-gramáticas-y-autómatas-de-pila)
 10. [Práctica 8: máquinas de Turing](#práctica-8-máquinas-de-turing)
-11. [Asistente de IA y sección de práctica](#asistente-de-ia-y-sección-de-práctica)
-12. [Despliegue en Render](#despliegue-en-render)
-13. [Entorno: Docker y tres versiones de Python](#entorno-docker-y-tres-versiones-de-python)
-14. [Pruebas](#pruebas)
-15. [Estructura del proyecto](#estructura-del-proyecto)
-16. [Referencias](#referencias)
+11. [Práctica 9: máquina de Turing universal](#práctica-9-máquina-de-turing-universal)
+12. [Asistente de IA y sección de práctica](#asistente-de-ia-y-sección-de-práctica)
+13. [Despliegue en Render](#despliegue-en-render)
+14. [Entorno: Docker y tres versiones de Python](#entorno-docker-y-tres-versiones-de-python)
+15. [Pruebas](#pruebas)
+16. [Estructura del proyecto](#estructura-del-proyecto)
+17. [Referencias](#referencias)
 
 ---
 
@@ -151,6 +152,7 @@ El menú de la izquierda tiene estas secciones:
 | Autómatas de pila | Definir, dibujar y simular autómatas de pila |
 | Gramáticas | Convertir gramáticas en autómatas de pila y al revés, y comparar los dos modelos |
 | Máquinas de Turing | Definir, dibujar y simular máquinas de Turing paso a paso; máquina universal |
+| Máquina universal | Decodificar ⟨M, w⟩ y ejecutar la MTU de cuatro cintas paso a paso |
 | Conversiones | λ-clausura, quitar transiciones λ, construcción de subconjuntos y autómata → expresión regular |
 | Minimización | AFD mínimo y comparar si dos autómatas son equivalentes |
 | Expresiones regulares | De expresión regular a autómata y al revés |
@@ -950,6 +952,212 @@ pytest -q tests/test_turing.py
 
 ---
 
+## Práctica 9: máquina de Turing universal
+
+Se agregó la sección **Máquina universal**, en el grupo *Autómatas* del menú. Amplía el simulador de la
+Práctica 8 a **varias cintas** y ejecuta en él una **máquina de Turing universal (MTU)** de cuatro cintas: una
+máquina de Turing con una tabla de transiciones fija, que recibe la descripción de otra máquina M y su entrada
+w, y se comporta como M sobre w. La lógica está separada de la interfaz y el diagrama de M se dibuja en el
+lienzo de la Práctica 5.
+
+### Índice de evidencias
+
+| Archivo | Qué contiene |
+|---|---|
+| `src/core/multicinta.py` | Máquinas de Turing de varias cintas y su simulador |
+| `src/core/mtu.py` | La MTU de cuatro cintas, construida estado por estado |
+| `src/core/universal.py` | La codificación ⟨M, w⟩ y la decodificación con la posición de los errores |
+| `src/core/ejemplos_mtu.py` | Las tres máquinas y sus 18 casos |
+| `src/formatos/multicinta_fmt.py` | Máquinas de varias cintas en `.jff` de JFLAP |
+| `src/ui/paginas/mtu.py` | La pantalla |
+| `automatas/practica9/mtu.jff` | La MTU, lista para abrir en JFLAP |
+| `automatas/practica9/palindromos.jff`, `0-1.jff`, `suma-binaria.jff` | Las tres máquinas |
+| `automatas/practica9/codificaciones.txt` | Las 18 codificaciones ⟨M, w⟩ con su resultado esperado |
+| `automatas/practica9/*.jflap.txt` | Los resultados en JFLAP 7.1: de la MTU y de cada máquina sola |
+| `herramientas/casos_practica9.py` | Exporta todo lo anterior |
+| `herramientas/jflap/ResultadosMTUJFLAP.java` | Ejecuta la MTU en JFLAP sobre las 18 codificaciones |
+| `tests/test_mtu.py` | Las pruebas de esta práctica |
+
+### Esquema de codificación
+
+Es la codificación binaria de Hopcroft, Motwani y Ullman (2007, sec. 9.1.2), con dos agregados: los estados
+de aceptación y alfabetos de cualquier tamaño. Es la misma de la máquina universal de la Práctica 8.
+
+| Elemento | Cómo se representa |
+|---|---|
+| Estado qᵢ | `0ⁱ`; q1 es el estado inicial y los demás se numeran en el orden de la máquina |
+| Símbolo de cinta Xⱼ | `0ʲ`; X1 es el blanco y los demás siguen el orden de Γ |
+| Movimiento | `0` es L (D1) y `00` es R (D2) |
+| Transición δ(qᵢ, Xⱼ) = (qₖ, Xₗ, Dₘ) | `0ⁱ 1 0ʲ 1 0ᵏ 1 0ˡ 1 0ᵐ` |
+| Separación entre transiciones | `11` |
+| Separación de las partes | `111` |
+| Estados de aceptación | `0ⁱ` separados por `1` |
+| Entrada w | cada símbolo `0ʲ`, separados por `1`; vacía si w = λ |
+
+La cadena completa es `transiciones 111 estados de aceptación 111 entrada`. Como cada bloque tiene al
+menos un cero, `11` sólo aparece entre transiciones y `111` sólo entre las partes, así que la cadena se lee
+sin ambigüedad. Por ejemplo, la máquina con la transición `q0, a > q1, B, R`, el estado de aceptación q1 y la
+entrada `aa` es:
+
+```
+010010010100 111 00 111 00100
+```
+
+### Decodificación
+
+En **Entrada ⟨M, w⟩** se escribe la cadena completa, sin importar los espacios, o se elige uno de los 18
+casos. También se puede codificar cualquier máquina de la sección *Máquinas de Turing* con una entrada. Al
+pulsar **Decodificar y ejecutar**, el programa reconstruye M y muestra:
+
+- su tabla δ (una fila por estado y una columna por símbolo);
+- la correspondencia de los códigos con los nombres (q1, q2, … y X1 = B, X2 = a, X3 = b, …);
+- la entrada w;
+- el diagrama de M en el lienzo.
+
+Si la codificación está mal formada, se rechaza con un mensaje que dice **en qué posición está el error**, y
+el trozo del código se muestra con `^` debajo de esa posición. Se detectan:
+
+- símbolos que no son 0 ni 1;
+- más o menos de tres partes separadas por `111`;
+- transiciones que no tienen cinco bloques;
+- movimientos distintos de `0` y `00`;
+- dos transiciones para el mismo estado y símbolo (la máquina no sería determinista);
+- unos de más en la lista de aceptación o en la entrada.
+
+### La MTU
+
+Es una máquina de Turing de **cuatro cintas** con **92 estados y 3 428 transiciones**. Cada transición
+lee un símbolo en cada cinta, escribe uno en cada cinta y mueve cada cabeza a la izquierda (L), a la derecha
+(R) o la deja en su lugar (S). Su tabla es fija: no cambia con la máquina que simula.
+
+| Cinta | Contenido |
+|---|---|
+| 1. Código | ⟨M, w⟩; sólo se lee |
+| 2. Cinta de M | Cada celda de M es un bloque `\|` seguido de exactamente K celdas: j marcas `x` y K − j puntos `.` representan Xⱼ |
+| 3. Regla | K ceros: el ancho de los bloques |
+| 4. Estado de M | `0ⁱ` para qᵢ |
+
+Todos los bloques de la cinta 2 miden lo mismo, así que escribir un símbolo más largo o más corto nunca
+obliga a desplazar el resto de la cinta. K es la racha de ceros más larga del código, así que alcanza para
+cualquier símbolo de M.
+
+**Cómo trabaja:**
+
+1. **Preparación**:
+   - mide K recorriendo la cinta 1 y lo deja en la cinta 3;
+   - copia la entrada w a la cinta 2 en bloques (si w = λ, un bloque de blanco);
+   - escribe q1 en la cinta 4.
+2. **Localizar la transición.** Recorre las transiciones de la cinta 1 desde el principio. En cada una
+   compara `0ⁱ` con la cinta 4 y `0ʲ` con las marcas `x` del bloque bajo la cabeza de la cinta 2. Si alguna
+   no coincide, salta hasta el siguiente `11`.
+3. **Aplicarla.** Si coinciden:
+   - copia `0ᵏ` a la cinta 4;
+   - escribe `0ˡ` en el bloque (marcas y puntos);
+   - mueve la cabeza de la cinta 2 un bloque según `0ᵐ`, creando un bloque de blanco si llega a una celda
+     nueva por cualquiera de los dos lados;
+   - regresa al principio de la cinta 1 para el siguiente paso de M.
+4. **Detenerse.** Si llega a `111` sin encontrar transición, M se detuvo. La MTU busca el estado de la
+   cinta 4 en la lista de aceptación y termina en `acepta` (estado final) o en `rechaza`.
+
+Así, la MTU acepta si M acepta, rechaza si M rechaza y no se detiene si M no se detiene; con el límite de
+pasos, eso último aparece como *inconcluso*. Cada estado de la MTU tiene una explicación de lo que hace, y la
+pantalla la muestra en cada paso.
+
+**Exportar e importar.** **Exportar MTU .jff** guarda la MTU para abrirla en JFLAP (es `automatas/practica9/mtu.jff`).
+**Importar MTU .jff** carga otra MTU de varias cintas hecha con estados y transiciones; la entrada ⟨M, w⟩
+se pone en la cinta 1. Las máquinas armadas con bloques de JFLAP (sub-máquinas dentro de un estado) o con el
+comodín `~` no se admiten, y el programa lo dice.
+
+### Simulación
+
+En **La MTU sobre ⟨M, w⟩** se ve el resultado y el recorrido paso a paso:
+
+- ◀ ▶ avanzan o retroceden **un paso de la MTU**, y « » saltan al paso anterior o siguiente **de M** (cada
+  vez que la MTU termina de aplicar una transición de M). También se puede ir a un paso cualquiera;
+- en cada paso se ve el **estado de la MTU**, qué está haciendo, la transición, y el **contenido de las
+  cuatro cintas con la posición de cada cabeza**;
+- debajo, la lectura de las cintas 2 y 4: en qué estado está M y cómo va su cinta.
+
+El límite de pasos es configurable (2 000 000 por omisión) y conserva el resultado inconcluso.
+
+Al final, **Comparación con la simulación directa** ejecuta M sobre w con el simulador de la Práctica 8 y
+compara: el resultado y la cinta final de M (traducida desde la cinta 2 de la MTU) deben coincidir.
+
+Como la MTU da miles de pasos, el simulador de varias cintas no guarda una foto de las cintas en cada paso:
+guarda las transiciones aplicadas y una foto cada 512 pasos, y reconstruye cualquier paso desde la foto
+anterior.
+
+### Las tres máquinas y los 18 casos
+
+Las tres máquinas se detienen con toda entrada, así que cada caso tiene un resultado concluyente.
+
+| Máquina | Tipo | Estados | Qué hace |
+|---|---|---|---|
+| Palíndromos sobre {a, b} | Reconoce un formato | 7 | Borra el primer símbolo, comprueba que el último sea igual y lo borra |
+| 0*1* | Reconoce un lenguaje regular | 3 | Ceros en q0, unos en q1; un 0 después de un 1 la detiene sin aceptar |
+| Suma binaria x+y | Operación aritmética | 12 | Revisa el formato; mientras y ≠ 0 le resta 1 a y y le suma 1 a x; deja x + y en la cinta |
+
+En la suma, las entradas que no se aceptan son las mal formadas. Los resultados de la MTU son los mismos en
+el programa y en JFLAP (pasos incluidos):
+
+| Máquina | Entrada | Esperado | MTU | Pasos de la MTU | M directa |
+|---|---|---|---|---|---|
+| Palíndromos | abba | acepta | acepta | 8 684 | acepta |
+| Palíndromos | aba | acepta | acepta | 6 292 | acepta |
+| Palíndromos | b | acepta | acepta | 3 588 | acepta |
+| Palíndromos | ab | rechaza | rechaza | 2 951 | rechaza |
+| Palíndromos | abb | rechaza | rechaza | 3 232 | rechaza |
+| Palíndromos | baa | rechaza | rechaza | 3 884 | rechaza |
+| 0*1* | 0011 | acepta | acepta | 1 361 | acepta |
+| 0*1* | 000 | acepta | acepta | 1 030 | acepta |
+| 0*1* | λ | acepta | acepta | 784 | acepta |
+| 0*1* | 10 | rechaza | rechaza | 794 | rechaza |
+| 0*1* | 0101 | rechaza | rechaza | 911 | rechaza |
+| 0*1* | 110 | rechaza | rechaza | 999 | rechaza |
+| Suma binaria | 1+1 | acepta (10) | acepta | 28 971 | acepta, cinta 10 |
+| Suma binaria | 10+11 | acepta (101) | acepta | 55 561 | acepta, cinta 101 |
+| Suma binaria | 0+0 | acepta (0) | acepta | 18 494 | acepta, cinta 0 |
+| Suma binaria | 11+ | rechaza | rechaza | 6 510 | rechaza |
+| Suma binaria | +10 | rechaza | rechaza | 5 805 | rechaza |
+| Suma binaria | 1+0+1 | rechaza | rechaza | 6 716 | rechaza |
+
+Las 18 cadenas ⟨M, w⟩ completas están en `automatas/practica9/codificaciones.txt`, y en la pantalla se
+cargan desde **Cargar uno de los 18 casos**.
+
+### Pruebas
+
+Las pruebas están en `tests/test_mtu.py` y corren en la integración continua con Python 3.11, 3.12 y 3.13:
+
+- **Simulador de varias cintas**: movimientos L, R y S; cintas que crecen; y que cualquier paso
+  reconstruido desde las fotos es igual al de la simulación paso a paso.
+- **Los 18 casos**, en cada uno:
+  - la decodificación de ⟨M, w⟩ reconstruye la máquina original (las mismas transiciones, el mismo estado
+    inicial y los mismos estados de aceptación) y la entrada;
+  - el resultado de la MTU, el de la simulación directa y el esperado coinciden;
+  - la cinta 2 de la MTU, traducida, es la cinta final de M (en la suma, el resultado esperado).
+- **La MTU con otras máquinas**: con las máquinas de la Práctica 8 da lo mismo que la simulación directa, y
+  con la que nunca se detiene el resultado es inconcluso.
+- **Comparación con JFLAP**: la MTU da en el programa el mismo resultado y el mismo número de pasos que en
+  JFLAP en los 18 casos, y las tres máquinas, corridas solas, dan lo mismo que en JFLAP.
+- **Codificaciones mal formadas**: cada tipo de error se rechaza con la posición correcta.
+- El `.jff` de la MTU guardado en el repositorio es exactamente la MTU del programa.
+
+**Cómo se obtuvieron los resultados de JFLAP.** `herramientas/jflap/ResultadosMTUJFLAP.java` abre
+`mtu.jff` con las clases de JFLAP 7.1. Pone cada ⟨M, w⟩ en la cinta 1, deja las otras tres vacías y avanza
+con `TMSimulator` hasta que la máquina se detiene. Para volver a generarlos:
+
+```powershell
+python herramientas/casos_practica9.py C:\ruta\a\JFLAP7.1.jar
+```
+
+Para correr sólo las pruebas de esta práctica:
+
+```powershell
+pytest -q tests/test_mtu.py
+```
+
+---
+
 ## Asistente de IA y sección de práctica
 
 ### Asistente
@@ -1051,16 +1259,16 @@ Dos cosas que pasaron y vale la pena anotar:
 También hay integración continua con GitHub Actions (`.github/workflows/pruebas.yml`), que corre las
 pruebas con las tres versiones en cada push y Pull Request.
 
-Cada práctica se trabajó en su propia rama (`practica1` a `practica8`) y entró a `main` por Pull
-Request. Desde la Práctica 3, cada entrega se marca con su etiqueta (`practica3` a `practica8`). Como
+Cada práctica se trabajó en su propia rama (`practica1` a `practica9`) y entró a `main` por Pull
+Request. Desde la Práctica 3, cada entrega se marca con su etiqueta (`practica3` a `practica9`). Como
 las ramas se llaman igual que las etiquetas, para subir una etiqueta hay que usar el nombre completo:
-`git push origin refs/tags/practica8`.
+`git push origin refs/tags/practica9`.
 
 ---
 
 ## Pruebas
 
-Se usan pruebas con pytest (más de 850). Algunas de las más importantes:
+Se usan pruebas con pytest (más de 900). Algunas de las más importantes:
 
 - Cadenas y lenguajes: cadena vacía, alfabeto de un símbolo, Σ* contra Σ⁺ en longitud 0 y el límite de
   200 000 cadenas.
@@ -1079,6 +1287,8 @@ Se usan pruebas con pytest (más de 850). Algunas de las más importantes:
   que JFLAP (ver la Práctica 7).
 - Máquinas de Turing: validación, cinta que crece por los dos lados, resultado inconcluso, máquina
   universal y los mismos resultados que JFLAP (ver la Práctica 8).
+- Máquina universal: decodificación, los 18 casos, codificaciones mal formadas y los mismos resultados y
+  pasos que JFLAP (ver la Práctica 9).
 - IA: se prueba con un cliente simulado, sin conectarse a internet.
 
 ```bash
@@ -1094,8 +1304,10 @@ src/
   app.py            arranque de la aplicación
   core/             cadenas, lenguajes, autómata, simulación, expresiones regulares, ejemplos,
                     disposición de los estados, cuadros de la animación, autómatas de pila,
-                    gramáticas con su analizador, máquinas de Turing y la máquina universal
-  formatos/         .jff, .json y .xml (también autómatas de pila, gramáticas y máquinas de Turing)
+                    gramáticas con su analizador, máquinas de Turing de una y varias cintas,
+                    y las máquinas universales de las Prácticas 8 y 9
+  formatos/         .jff, .json y .xml (también autómatas de pila, gramáticas y máquinas de Turing
+                    de una y varias cintas)
   algoritmos/       λ-clausura, quitar λ, subconjuntos, minimización, equivalencia,
                     eliminación de estados, Thompson, validadores y gramática ↔ autómata de pila
   practica/         ejercicios y su calificación automática
@@ -1136,5 +1348,6 @@ sin abrir la interfaz.
   and Development, 3*(2), 114-125. https://doi.org/10.1147/rd.32.0114
 - Resnick, P. (Ed.). (2008). *Internet Message Format* (RFC 5322). https://doi.org/10.17487/RFC5322
 - Rodger, S. H. (2018). *JFLAP* (versión 7.1) [Software]. Duke University. https://www.jflap.org
+- Sipser, M. (2012). *Introduction to the theory of computation* (3.ª ed.). Cengage Learning.
 - Thompson, K. (1968). Programming techniques: Regular expression search algorithm. *Communications of the
   ACM, 11*(6), 419-422. https://doi.org/10.1145/363347.363387
