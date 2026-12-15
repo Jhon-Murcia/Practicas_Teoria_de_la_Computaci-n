@@ -1,0 +1,9 @@
+# Resultados de JFLAP 7.1 (TMSimulator, paso a paso) para nunca-se-detiene.jff
+# Límite de pasos: 1000. Columnas: cadena, resultado, pasos, cinta final
+λ	limite	1000	λ
+a	limite	1000	a
+b	limite	1000	b
+aa	limite	1000	aa
+ab	limite	1000	ab
+ba	limite	1000	ba
+bb	limite	1000	bb

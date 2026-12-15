@@ -35,9 +35,10 @@ from algoritmos.tuberia import desde_texto
 from ui.geometria import RADIO
 
 RAIZ = Path(__file__).resolve().parents[1] / "automatas"
-# Autómatas finitos; los de pila y las gramáticas (practica6/ y practica7/) tienen sus propias pruebas.
+# Autómatas finitos; los de pila, las gramáticas y las máquinas de Turing (practica6/ a practica8/) tienen sus
+# propias pruebas.
 ARCHIVOS = sorted(p for p in RAIZ.rglob("*") if p.suffix in (".jff", ".json", ".xml")
-                  and "practica6" not in p.parts and "practica7" not in p.parts)
+                  and not {"practica6", "practica7", "practica8"} & set(p.parts))
 EXPRESIONES = ["(a+b)*bb", "a*b*", "(ab+ba)*", "a(a+b)*a+b", "(a+λ)(b+λ)", "((a+b)(a+b))*", "∅", "λ"]
 
 

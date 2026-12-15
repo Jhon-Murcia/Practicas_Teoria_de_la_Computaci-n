@@ -1,0 +1,7 @@
+λ
+a
+b
+aa
+ab
+ba
+bb
