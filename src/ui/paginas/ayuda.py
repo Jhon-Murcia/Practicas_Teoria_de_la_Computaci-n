@@ -156,6 +156,19 @@ SECCIONES: list[tuple[str, object, str]] = [
 """,
     ),
     (
+        "Máquina de Turing universal (Práctica 9)", ft.Icons.DEVELOPER_BOARD,
+        """
+* ⟨M, w⟩ es una sola cadena: transiciones de M `0^i 1 0^j 1 0^k 1 0^l 1 0^m` separadas por `11`, luego
+  `111`, los estados de aceptación (`0^i` separados por `1`), otra vez `111` y la entrada (`0^j`
+  separados por `1`). q1 es el estado inicial, X1 el blanco, D1 = L y D2 = R.
+* Si la cadena está mal formada se indica la **posición** del error y se marca con ^.
+* La **MTU** es una máquina de Turing de cuatro cintas: el código, la cinta de M en bloques de ancho fijo,
+  una regla con ese ancho y el estado de M. Se puede exportar a `.jff` e importar otra MTU de estados.
+* ◀ ▶ avanzan un paso de la MTU; « » saltan al paso anterior o siguiente de M.
+* Al final se compara con la simulación directa de M sobre w (Práctica 8).
+""",
+    ),
+    (
         "Validación de varias cadenas", ft.Icons.PLAYLIST_ADD_CHECK,
         """
 * En *Simulación → Varias cadenas* escriba una cadena por línea o cargue un archivo `.txt`

@@ -1,0 +1,8 @@
+# Resultados de JFLAP 7.1 (TMSimulator, paso a paso) para suma-binaria.jff
+# Límite de pasos: 1000. Columnas: cadena, resultado, pasos, cinta final
+1+1	acepta	21	10
+10+11	acepta	47	101
+0+0	acepta	12	0
+11+	rechaza	3	11+
++10	rechaza	0	+10
+1+0+1	rechaza	3	1+0+1
