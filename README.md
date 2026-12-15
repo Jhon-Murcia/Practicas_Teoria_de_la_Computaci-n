@@ -1124,6 +1124,121 @@ el programa y en JFLAP (pasos incluidos):
 Las 18 cadenas ⟨M, w⟩ completas están en `automatas/practica9/codificaciones.txt`, y en la pantalla se
 cargan desde **Cargar uno de los 18 casos**.
 
+### Documentación de cada máquina
+
+Para cada máquina: (a) su descripción y tabla de transiciones, (b) su codificación ⟨M⟩ y (c) sus seis
+entradas con ⟨M, w⟩ y el resultado esperado. Los códigos se pueden copiar y pegar en la pantalla
+*Máquina universal*; los espacios no cuentan.
+
+#### 1. Palíndromos sobre {a, b} (`automatas/practica9/palindromos.jff`)
+
+**(a) Descripción.** Borra el primer símbolo, va al final y comprueba que el último sea igual; lo borra y regresa. Se detiene con toda entrada.
+
+- Q = {q0, q1, q2, q3, q4, q5, qf}, estado inicial q0, F = {qf}
+- Σ = {a, b}, Γ = {a, b, B}, blanco B
+
+| δ | a | b | B |
+|---|---|---|---|
+| →q0 | (q1, B, R) | (q3, B, R) | (qf, B, R) |
+| q1 | (q1, a, R) | (q1, b, R) | (q2, B, L) |
+| q2 | (q5, B, L) | — | (qf, B, R) |
+| q3 | (q3, a, R) | (q3, b, R) | (q4, B, L) |
+| q4 | — | (q5, B, L) | (qf, B, R) |
+| q5 | (q5, a, L) | (q5, b, L) | (q0, B, R) |
+| \*qf | — | — | — |
+
+Numeración del código (código = nombre en la máquina): q1 = q0, q2 = q1, q3 = q2, q4 = q3, q5 = q4, q6 = q5, q7 = qf, X1 = B, X2 = a, X3 = b, D1 = L, D2 = R.
+
+**(b) Codificación ⟨M⟩** (transiciones, `111` y estados de aceptación):
+
+```
+0100100101001101000100001010011010100000001010011001001001001001100100010010001001100101000101011000100100000010101100010100000001010011000010010000100100110000100010000100010011000010100000101011000001000100000010101100000101000000010100110000001001000000100101100000010001000000100010110000001010101001110000000
+```
+
+**(c) Las seis entradas:**
+
+| w | ⟨M, w⟩ | Esperado | Cinta final |
+|---|---|---|---|
+| abba | ⟨M⟩`1110010001000100` | acepta | λ |
+| aba | ⟨M⟩`111001000100` | acepta | λ |
+| b | ⟨M⟩`111000` | acepta | λ |
+| ab | ⟨M⟩`111001000` | rechaza | b |
+| abb | ⟨M⟩`1110010001000` | rechaza | bb |
+| baa | ⟨M⟩`111000100100` | rechaza | aa |
+
+#### 2. 0\*1\* (`automatas/practica9/0-1.jff`)
+
+**(a) Descripción.** Lee ceros en q0 y unos en q1; si después de un 1 aparece un 0 se detiene en q1 sin aceptar. Acepta al llegar al blanco.
+
+- Q = {q0, q1, q2}, estado inicial q0, F = {q2}
+- Σ = {0, 1}, Γ = {0, 1, B}, blanco B
+
+| δ | 0 | 1 | B |
+|---|---|---|---|
+| →q0 | (q0, 0, R) | (q1, 1, R) | (q2, B, R) |
+| q1 | — | (q1, 1, R) | (q2, B, R) |
+| \*q2 | — | — | — |
+
+Numeración del código (código = nombre en la máquina): q1 = q0, q2 = q1, q3 = q2, X1 = B, X2 = 0, X3 = 1, D1 = L, D2 = R.
+
+**(b) Codificación ⟨M⟩** (transiciones, `111` y estados de aceptación):
+
+```
+0100101001001101000100100010011010100010100110010001001000100110010100010100111000
+```
+
+**(c) Las seis entradas:**
+
+| w | ⟨M, w⟩ | Esperado | Cinta final |
+|---|---|---|---|
+| 0011 | ⟨M⟩`1110010010001000` | acepta | 0011 |
+| 000 | ⟨M⟩`11100100100` | acepta | 000 |
+| λ | ⟨M⟩`111` | acepta | λ |
+| 10 | ⟨M⟩`111000100` | rechaza | 10 |
+| 0101 | ⟨M⟩`1110010001001000` | rechaza | 0101 |
+| 110 | ⟨M⟩`1110001000100` | rechaza | 110 |
+
+#### 3. Suma binaria x+y (`automatas/practica9/suma-binaria.jff`)
+
+**(a) Descripción.** Primero revisa el formato x+y con x, y ∈ {0,1}⁺ (estados v). Después, mientras y no sea 0, le resta 1 (d0) y le suma 1 a x (i0, i1). Cuando y es 0 borra +y y deja x + y en la cinta.
+
+- Q = {v0, v1, v2, v3, d0, i0, i1, g0, e0, e1, e2, f}, estado inicial v0, F = {f}
+- Σ = {0, 1, +}, Γ = {0, 1, +, B}, blanco B
+
+| δ | 0 | 1 | + | B |
+|---|---|---|---|---|
+| →v0 | (v1, 0, R) | (v1, 1, R) | — | — |
+| v1 | (v1, 0, R) | (v1, 1, R) | (v2, +, R) | — |
+| v2 | (v3, 0, R) | (v3, 1, R) | — | — |
+| v3 | (v3, 0, R) | (v3, 1, R) | — | (d0, B, L) |
+| d0 | (d0, 1, L) | (i0, 0, L) | (e0, B, R) | — |
+| i0 | (i0, 0, L) | (i0, 1, L) | (i1, +, L) | — |
+| i1 | (g0, 1, R) | (i1, 0, L) | — | (g0, 1, R) |
+| g0 | (g0, 0, R) | (g0, 1, R) | (g0, +, R) | (d0, B, L) |
+| e0 | (e0, B, R) | (e0, B, R) | — | (e1, B, L) |
+| e1 | (e2, 0, L) | (e2, 1, L) | — | (e1, B, L) |
+| e2 | (e2, 0, L) | (e2, 1, L) | — | (f, B, R) |
+| \*f | — | — | — | — |
+
+Numeración del código (código = nombre en la máquina): q1 = v0, q2 = v1, q3 = v2, q4 = v3, q5 = d0, q6 = i0, q7 = i1, q8 = g0, q9 = e0, q10 = e1, q11 = e2, q12 = f, X1 = B, X2 = 0, X3 = 1, X4 = +, D1 = L, D2 = R.
+
+**(b) Codificación ⟨M⟩** (transiciones, `111` y estados de aceptación):
+
+```
+01001001001001101000100100010011001001001001001100100010010001001100100001000100001001100010010000100100110001000100001000100110000100100001001001100001000100001000100110000101000001010110000010010000010001011000001000100000010010110000010000100000000010100110000001001000000100101100000010001000000100010110000001000010000000100001011000000010001000000010010110000000100100000000100010011000000010100000000100010011000000001001000000001001001100000000100010000000010001001100000000100001000000001000010011000000001010000010101100000000010010000000001010011000000000100010000000001010011000000000101000000000010101100000000001010000000000101011000000000010010000000000010010110000000000100010000000000010001011000000000001001000000000001001011000000000001000100000000000100010110000000000010100000000000010100111000000000000
+```
+
+**(c) Las seis entradas:**
+
+| w | ⟨M, w⟩ | Esperado | Cinta final |
+|---|---|---|---|
+| 1+1 | ⟨M⟩`111000100001000` | acepta | 10 |
+| 10+11 | ⟨M⟩`1110001001000010001000` | acepta | 101 |
+| 0+0 | ⟨M⟩`1110010000100` | acepta | 0 |
+| 11+ | ⟨M⟩`111000100010000` | rechaza | 11+ |
+| +10 | ⟨M⟩`11100001000100` | rechaza | +10 |
+| 1+0+1 | ⟨M⟩`11100010000100100001000` | rechaza | 1+0+1 |
+
 ### Pruebas
 
 Las pruebas están en `tests/test_mtu.py` y corren en la integración continua con Python 3.11, 3.12 y 3.13:
