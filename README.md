@@ -33,12 +33,13 @@ Este README es la documentación del proyecto.
 7. [Práctica 5: visualización de autómatas](#práctica-5-visualización-de-autómatas)
 8. [Práctica 6: autómatas de pila](#práctica-6-autómatas-de-pila)
 9. [Práctica 7: gramáticas y autómatas de pila](#práctica-7-gramáticas-y-autómatas-de-pila)
-10. [Asistente de IA y sección de práctica](#asistente-de-ia-y-sección-de-práctica)
-11. [Despliegue en Render](#despliegue-en-render)
-12. [Entorno: Docker y tres versiones de Python](#entorno-docker-y-tres-versiones-de-python)
-13. [Pruebas](#pruebas)
-14. [Estructura del proyecto](#estructura-del-proyecto)
-15. [Referencias](#referencias)
+10. [Práctica 8: máquinas de Turing](#práctica-8-máquinas-de-turing)
+11. [Asistente de IA y sección de práctica](#asistente-de-ia-y-sección-de-práctica)
+12. [Despliegue en Render](#despliegue-en-render)
+13. [Entorno: Docker y tres versiones de Python](#entorno-docker-y-tres-versiones-de-python)
+14. [Pruebas](#pruebas)
+15. [Estructura del proyecto](#estructura-del-proyecto)
+16. [Referencias](#referencias)
 
 ---
 
@@ -149,6 +150,7 @@ El menú de la izquierda tiene estas secciones:
 | Archivos | Abrir y guardar autómatas en `.jff`, `.json` y `.xml` |
 | Autómatas de pila | Definir, dibujar y simular autómatas de pila |
 | Gramáticas | Convertir gramáticas en autómatas de pila y al revés, y comparar los dos modelos |
+| Máquinas de Turing | Definir, dibujar y simular máquinas de Turing paso a paso; máquina universal |
 | Conversiones | λ-clausura, quitar transiciones λ, construcción de subconjuntos y autómata → expresión regular |
 | Minimización | AFD mínimo y comparar si dos autómatas son equivalentes |
 | Expresiones regulares | De expresión regular a autómata y al revés |
@@ -754,6 +756,200 @@ pytest -q tests/test_gramatica.py
 
 ---
 
+## Práctica 8: máquinas de Turing
+
+Se agregó la sección **Máquinas de Turing**, en el grupo *Autómatas* del menú. Tiene dos pestañas:
+**Máquina de Turing** (definir, dibujar y simular) y **Máquina universal**. Toda la lógica está en Python
+puro, separada de la interfaz. El diagrama se dibuja en el lienzo de la Práctica 5, sin bibliotecas que
+simulen o dibujen autómatas.
+
+### Índice de evidencias
+
+| Archivo | Qué contiene |
+|---|---|
+| `src/core/turing.py` | La máquina, la validación, la cinta infinita, la simulación y el reporte |
+| `src/core/ejemplos_turing.py` | Las cinco máquinas de ejemplo |
+| `src/core/universal.py` | La codificación binaria y la máquina universal |
+| `src/formatos/turing_fmt.py` | Máquinas de una cinta en `.jff` de JFLAP |
+| `src/ui/paginas/turing.py` | La pantalla |
+| `automatas/practica8/*.jff` | Las máquinas de ejemplo, listas para abrir en JFLAP |
+| `automatas/practica8/*.cadenas.txt` | Las cadenas de prueba de cada máquina |
+| `automatas/practica8/*.jflap.txt` | El resultado, los pasos y la cinta final de cada cadena según JFLAP 7.1 |
+| `herramientas/casos_practica8.py` | Exporta las máquinas y genera las cadenas |
+| `herramientas/jflap/ResultadosTuringJFLAP.java` | Simula las máquinas con JFLAP |
+| `tests/test_turing.py` | Las pruebas de esta práctica |
+
+### Definición de la máquina
+
+Se sigue la notación de Hopcroft, Motwani y Ullman (2007, cap. 8): M = (Q, Σ, Γ, δ, q0, B, F). En la
+pantalla se llenan los estados, el alfabeto de entrada Σ, el alfabeto de cinta Γ, el blanco B, el estado
+inicial y los estados de aceptación. Las transiciones van una por línea:
+
+```
+estado_actual, símbolo_cinta > estado_siguiente, símbolo_escribir, dirección
+q0, a > q1, X, R
+```
+
+La dirección es **L** o **R**. Al pulsar **Aplicar definición** se revisa que:
+
+- todos los símbolos de las transiciones estén en Γ;
+- el blanco esté en Γ y **no** esté en Σ;
+- Σ esté contenido en Γ (si falta algo, Σ y el blanco se agregan a Γ solos);
+- **no haya dos transiciones para el mismo estado y el mismo símbolo**;
+- el estado inicial y los de aceptación existan.
+
+Si algo falla, dice en qué línea. Debajo aparece **δ como tabla**: una fila por estado y una columna por
+símbolo de cinta, con celdas (siguiente, escribe, movimiento). → marca el estado inicial, * los de
+aceptación, y — las celdas donde la máquina se detiene.
+
+**Importar desde JFLAP.** Con **Importar .jff** se abren máquinas de una cinta de JFLAP:
+
+- el blanco □ de JFLAP pasa a ser B;
+- JFLAP no guarda Σ, así que se toman como Σ los símbolos que no son el blanco ni letras mayúsculas
+  (la convención usual para los símbolos de trabajo, como X o Y). Se puede corregir y volver a aplicar;
+- JFLAP admite el movimiento **S** (la cabeza no se mueve), pero aquí sólo hay L y R. Cada
+  `q, a > p, b, S` se cambia por `q, a > t, b, R` y, desde un estado intermedio t, `t, x > p, x, L`
+  para todo símbolo x: la cabeza vuelve a la misma celda sin cambiar nada. La pantalla avisa cuando lo
+  hace.
+
+**Exportar .jff** genera un archivo de una cinta que JFLAP abre directamente.
+
+### Simulación gráfica
+
+1. Escribir la cadena (`λ` o vacío para la cadena vacía) y el **límite de pasos**, y pulsar **Simular**.
+2. Con ◀ y ▶ se retrocede o avanza **un paso**; el botón del centro la **ejecuta de corrido**, y ⏮ ⏭
+   van al inicio y al final.
+
+En cada paso se ve:
+
+- el **diagrama**, con «leído → escrito, movimiento» en cada transición y resaltados el estado y la
+  transición de ese paso;
+- el **estado actual**, la **transición** y la **operación**: qué símbolo leyó, cuál escribió y hacia
+  dónde movió la cabeza;
+- la **cinta**, con ▼ sobre la cabeza y la posición de cada celda (la entrada empieza en 0). La cinta
+  **crece hacia los dos lados**: cuando la cabeza llega a una celda que no existía, se agrega un blanco a
+  la izquierda (posiciones negativas) o a la derecha, y el texto dice cuántas celdas creció;
+- la **descripción instantánea** X₁⋯Xᵢ₋₁ q Xᵢ⋯Xₙ.
+
+La pestaña **Descripciones instantáneas** muestra la sucesión completa del recorrido; al hacer clic en
+una fila se va a ese paso. Cuando hay muchos blancos seguidos, en pantalla se resumen como `[n×B]`.
+
+**Resultado.** La máquina se detiene cuando no hay transición para su estado y el símbolo leído.
+
+| Resultado | Cuándo |
+|---|---|
+| acepta | se detiene en un estado de aceptación |
+| rechaza | se detiene en un estado que no es de aceptación |
+| inconcluso | llegó al límite de pasos sin detenerse; puede no detenerse nunca, así que **no** se cuenta como rechazo |
+
+Por ejemplo, con `aabbcc` en la máquina aⁿbⁿcⁿ se acepta en 23 pasos; con `ab` en *Nunca se detiene* el
+resultado es inconcluso al llegar al límite.
+
+### Varias cadenas y reporte
+
+En la pestaña **Varias cadenas** se escribe una cadena por línea y se pulsa **Procesar todas**. La tabla
+muestra, para cada cadena, el resultado (acepta, rechaza o inconcluso), el número de pasos y el contenido
+final de la cinta. **Descargar reporte** lo guarda en Markdown.
+
+### Máquinas de ejemplo
+
+| Máquina | Qué hace | Se detiene con toda entrada |
+|---|---|---|
+| aⁿbⁿcⁿ, n ≥ 0 | Reconoce el lenguaje: marca una a, una b y una c por vuelta | Sí: el lenguaje es recursivo |
+| Palíndromos sobre {a, b} | Reconoce el lenguaje: compara y borra los extremos | Sí: el lenguaje es recursivo |
+| Suma unaria 1ᵐ+1ⁿ → 1ᵐ⁺ⁿ | Calcula una función; al volver al inicio la cinta crece por la izquierda | Sí |
+| Incremento binario n → n + 1 | Calcula una función; con 111 el acarreo crea una celda a la izquierda (1000) | Sí |
+| Nunca se detiene | Avanza a la derecha para siempre; la cinta crece por la derecha | No: siempre es inconcluso |
+
+### Máquina universal (puntaje adicional)
+
+La pestaña **Máquina universal** simula cualquier máquina a partir de su **código**, una cadena de ceros
+y unos. La codificación es la de Hopcroft et al. (2007, sec. 9.1.2), extendida para alfabetos y estados de
+aceptación cualesquiera:
+
+- los estados se numeran q1, q2, …, y q1 es el inicial;
+- los símbolos de cinta se numeran X1, X2, …, y X1 es el blanco;
+- las direcciones son D1 = L y D2 = R;
+- la transición δ(qᵢ, Xⱼ) = (qₖ, Xₗ, Dₘ) se codifica `0ⁱ 1 0ʲ 1 0ᵏ 1 0ˡ 1 0ᵐ`, y las transiciones se
+  separan con `11`;
+- la cadena completa es `código de M 111 estados de aceptación 111 entrada`. Los estados de aceptación son
+  `0ⁱ` separados por `1`, y la entrada son sus símbolos `0ʲ` separados por `1`.
+
+Por ejemplo, la máquina con la única transición `q0, a > q1, B, R` y el estado de aceptación q1, con la
+entrada `aa`, se codifica (q0 = q1, a = X2, q1 = q2, B = X1, R = D2):
+
+```
+010010010100 111 00 111 00100
+```
+
+La universal recibe **sólo esa cadena** y trabaja como la máquina de tres cintas del libro:
+
+1. **Cinta 1**: el código de M, que no cambia.
+2. **Cinta 2**: la cinta de M codificada, un bloque `0ʲ` por celda.
+3. **Cinta 3**: el estado actual de M, como `0ⁱ`.
+
+En cada paso busca en la cinta 1 la transición que empieza con `0ⁱ 1 0ʲ 1` (el estado de la cinta 3 y
+el símbolo bajo la cabeza de la cinta 2). Después escribe `0ˡ` en la cinta 2, mueve la cabeza según
+`0ᵐ` y cambia la cinta 3 por `0ᵏ`. Si no encuentra la transición, M se detiene, y la universal acepta si
+`0ⁱ` está en la lista de aceptación. Usa el mismo límite de pasos, así que también puede dar
+*inconcluso*.
+
+La universal está programada como un procedimiento que hace exactamente esos pasos sobre las tres cintas
+de ceros y unos; no es la tabla de transiciones de una máquina de Turing concreta.
+
+**Cómo se usa:**
+
+1. Elegir la máquina en la primera pestaña.
+2. En **Máquina universal**, escribir la cadena y pulsar **Codificar**. Aparecen la numeración de estados
+   y símbolos, el código de cada transición y la cadena completa.
+3. **Ejecutar la universal**. La tabla muestra, paso a paso, la cinta 3, la cinta 2 con ▼ en la cabeza, y
+   la transición encontrada en la cinta 1 con su posición.
+4. Al final se compara con la simulación directa de la máquina: mismo resultado, mismo número de pasos y
+   la cinta 2 decodificada igual a la cinta final.
+
+El código se puede editar o pegar a mano. Si no tiene las tres partes, tiene símbolos distintos de 0 y 1,
+o hay dos transiciones para el mismo estado y símbolo, se indica el error. Por ejemplo, la máquina aⁿbⁿcⁿ
+con `abc` se acepta en 8 pasos tanto en la universal como en la simulación directa.
+
+### Pruebas y comparación con JFLAP
+
+Las pruebas están en `tests/test_turing.py` y corren en la integración continua con Python 3.11, 3.12 y 3.13:
+
+- **Validación**: formato de las transiciones, blanco en Σ, símbolos fuera de Γ, dos transiciones para
+  el mismo estado y símbolo, estado inicial o de aceptación inexistentes, y la tabla δ.
+- **Cinta**: crece por la izquierda (incremento binario de 111) y por la derecha (la máquina que no se
+  detiene); la cadena vacía empieza sobre un blanco.
+- **Descripciones instantáneas**: la sucesión completa de `abc` en aⁿbⁿcⁿ.
+- **Resultados**:
+  - aⁿbⁿcⁿ y palíndromos aceptan exactamente su lenguaje (todas las cadenas hasta longitud 7 y 9) y nunca
+    quedan inconclusas;
+  - la suma y el incremento calculan bien su función;
+  - la máquina que no se detiene es **inconclusa** con distintos límites, nunca rechazo.
+- **Reporte** de varias cadenas.
+- **Archivos**: exportar e importar `.jff` da la misma máquina, y el movimiento S se convierte bien.
+- **Máquina universal**: con sólo el código da el mismo resultado, el mismo número de pasos y la misma
+  cinta final que la simulación directa, en las cinco máquinas. También se prueban códigos inválidos y el
+  resultado inconcluso.
+- **Comparación con JFLAP**: en las 1 609 cadenas de los `.jflap.txt`, el programa da **el mismo
+  resultado, el mismo número de pasos y la misma cinta final** que JFLAP.
+
+**Cómo se obtuvieron los resultados de JFLAP.** `herramientas/jflap/ResultadosTuringJFLAP.java` carga cada
+`.jff` con las clases de JFLAP 7.1 y avanza la máquina con `TMSimulator`, la de *Input → Step*, una
+configuración a la vez. Se detiene cuando no hay transición o al llegar a 1000 pasos, y guarda el
+resultado, los pasos y la cinta. Para volver a generarlos:
+
+```powershell
+python herramientas/casos_practica8.py C:\ruta\a\JFLAP7.1.jar
+```
+
+Para correr sólo las pruebas de esta práctica:
+
+```powershell
+pytest -q tests/test_turing.py
+```
+
+---
+
 ## Asistente de IA y sección de práctica
 
 ### Asistente
@@ -855,16 +1051,16 @@ Dos cosas que pasaron y vale la pena anotar:
 También hay integración continua con GitHub Actions (`.github/workflows/pruebas.yml`), que corre las
 pruebas con las tres versiones en cada push y Pull Request.
 
-Cada práctica se trabajó en su propia rama (`practica1` a `practica7`) y entró a `main` por Pull
-Request. Desde la Práctica 3, cada entrega se marca con su etiqueta (`practica3` a `practica7`). Como
+Cada práctica se trabajó en su propia rama (`practica1` a `practica8`) y entró a `main` por Pull
+Request. Desde la Práctica 3, cada entrega se marca con su etiqueta (`practica3` a `practica8`). Como
 las ramas se llaman igual que las etiquetas, para subir una etiqueta hay que usar el nombre completo:
-`git push origin refs/tags/practica7`.
+`git push origin refs/tags/practica8`.
 
 ---
 
 ## Pruebas
 
-Se usan pruebas con pytest (más de 800). Algunas de las más importantes:
+Se usan pruebas con pytest (más de 850). Algunas de las más importantes:
 
 - Cadenas y lenguajes: cadena vacía, alfabeto de un símbolo, Σ* contra Σ⁺ en longitud 0 y el límite de
   200 000 cadenas.
@@ -881,6 +1077,8 @@ Se usan pruebas con pytest (más de 800). Algunas de las más importantes:
   resultados que JFLAP (ver la Práctica 6).
 - Gramáticas: analizador, conversiones en los dos sentidos, reporte por cadena y los mismos resultados
   que JFLAP (ver la Práctica 7).
+- Máquinas de Turing: validación, cinta que crece por los dos lados, resultado inconcluso, máquina
+  universal y los mismos resultados que JFLAP (ver la Práctica 8).
 - IA: se prueba con un cliente simulado, sin conectarse a internet.
 
 ```bash
@@ -895,16 +1093,17 @@ pytest -q
 src/
   app.py            arranque de la aplicación
   core/             cadenas, lenguajes, autómata, simulación, expresiones regulares, ejemplos,
-                    disposición de los estados, cuadros de la animación, autómatas de pila y
-                    gramáticas con su analizador
-  formatos/         .jff, .json y .xml (también autómatas de pila y gramáticas)
+                    disposición de los estados, cuadros de la animación, autómatas de pila,
+                    gramáticas con su analizador, máquinas de Turing y la máquina universal
+  formatos/         .jff, .json y .xml (también autómatas de pila, gramáticas y máquinas de Turing)
   algoritmos/       λ-clausura, quitar λ, subconjuntos, minimización, equivalencia,
                     eliminación de estados, Thompson, validadores y gramática ↔ autómata de pila
   practica/         ejercicios y su calificación automática
   ia/               conexión con el modelo (Groq), instrucciones del asistente y contexto de pantalla
   ui/               interfaz (menú, editor, simulación, etc.)
 tests/              pruebas con pytest
-automatas/          ejemplos en .jff, .json y .xml, el autómata TCP, autómatas de pila y gramáticas
+automatas/          ejemplos en .jff, .json y .xml, el autómata TCP, autómatas de pila, gramáticas y
+                    máquinas de Turing
 herramientas/       exportar ejemplos y obtener los resultados de JFLAP
 entorno/            Dockerfile y compose.yml
 render.yaml         despliegue en Render

@@ -59,6 +59,8 @@ SUGERENCIAS: dict[str, list[str]] = {
     "gramatica": ["¿Qué transición sale de cada producción y por qué?",
                   "¿Por qué el autómata simula una derivación por la izquierda?",
                   "¿Qué significa que una cadena quede inconclusa?"],
+    "turing": ["¿Qué hace la máquina en este paso?", "¿Por qué el resultado es inconcluso y no un rechazo?",
+               "¿Cómo funciona la máquina universal con el código binario?"],
     "practica": ["Dame una pista para el ejercicio actual", "¿Cómo empiezo a pensar los estados?",
                  "¿Qué cadenas debería probar antes de evaluar?"],
     "ayuda": ["¿Cómo agrego una transición λ en el editor?", "¿Cómo exporto un autómata a JFLAP?"],

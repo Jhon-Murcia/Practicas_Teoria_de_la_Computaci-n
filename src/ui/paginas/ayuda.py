@@ -141,6 +141,21 @@ SECCIONES: list[tuple[str, object, str]] = [
 """,
     ),
     (
+        "Máquinas de Turing (Práctica 8)", ft.Icons.MEMORY,
+        """
+* M = (Q, Σ, Γ, δ, q0, B, F). El blanco B está en Γ y no en Σ; la cabeza empieza sobre el primer
+  símbolo de la entrada.
+* Cada transición se escribe `estado, símbolo > siguiente, escribe, dirección`, por ejemplo
+  `q0, a > q1, X, R`, con dirección L o R. No puede haber dos transiciones para el mismo estado y símbolo.
+* La máquina se detiene cuando no hay transición: **acepta** si está en un estado de aceptación y
+  **rechaza** si no. Si llega al **límite de pasos** sin detenerse, el resultado es **inconcluso**.
+* La cinta crece hacia los dos lados; el número bajo cada celda es su posición (la entrada empieza en 0).
+* **Máquina universal**: recibe la máquina y la entrada codificadas en ceros y unos (código de Hopcroft,
+  Motwani y Ullman) y simula la máquina sobre tres cintas.
+* Se importan los `.jff` de una cinta de JFLAP; el movimiento S se cambia por R y L.
+""",
+    ),
+    (
         "Validación de varias cadenas", ft.Icons.PLAYLIST_ADD_CHECK,
         """
 * En *Simulación → Varias cadenas* escriba una cadena por línea o cargue un archivo `.txt`

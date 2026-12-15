@@ -17,6 +17,7 @@ import flet as ft
 
 from core.automata import Automata
 from core.pila import AutomataPila
+from core.turing import MaquinaTuring
 from ia.contexto import describir_automata
 from ia.conversacion import Conversacion
 from ui.tema import T
@@ -46,6 +47,9 @@ class Estado:
     # Autómatas de pila de la sesión (Práctica 6); van aparte de los finitos.
     pilas: list[AutomataPila] = field(default_factory=list)
     indice_pila: int = -1
+    # Máquinas de Turing de la sesión (Práctica 8).
+    maquinas: list[MaquinaTuring] = field(default_factory=list)
+    indice_maquina: int = -1
     ancho: float = 1440.0
     # Asistente de IA: la conversación sobrevive a la navegación; cada pantalla
     # registra en ``contexto_ia`` una función que describe lo que se ve.
