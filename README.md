@@ -35,12 +35,13 @@ Este README es la documentación del proyecto.
 9. [Práctica 7: gramáticas y autómatas de pila](#práctica-7-gramáticas-y-autómatas-de-pila)
 10. [Práctica 8: máquinas de Turing](#práctica-8-máquinas-de-turing)
 11. [Práctica 9: máquina de Turing universal](#práctica-9-máquina-de-turing-universal)
-12. [Asistente de IA y sección de práctica](#asistente-de-ia-y-sección-de-práctica)
-13. [Despliegue en Render](#despliegue-en-render)
-14. [Entorno: Docker y tres versiones de Python](#entorno-docker-y-tres-versiones-de-python)
-15. [Pruebas](#pruebas)
-16. [Estructura del proyecto](#estructura-del-proyecto)
-17. [Referencias](#referencias)
+12. [Práctica 10: detención de máquinas de Turing, modelado de problemas y compiladores](#práctica-10-detención-de-máquinas-de-turing-modelado-de-problemas-y-compiladores)
+13. [Asistente de IA y sección de práctica](#asistente-de-ia-y-sección-de-práctica)
+14. [Despliegue en Render](#despliegue-en-render)
+15. [Entorno: Docker y tres versiones de Python](#entorno-docker-y-tres-versiones-de-python)
+16. [Pruebas](#pruebas)
+17. [Estructura del proyecto](#estructura-del-proyecto)
+18. [Referencias](#referencias)
 
 ---
 
@@ -1273,6 +1274,46 @@ pytest -q tests/test_mtu.py
 
 ---
 
+## Práctica 10: detención de máquinas de Turing, modelado de problemas y compiladores
+
+Herramienta: AUTECH (Android), simulador de máquinas de Turing. Los documentos de esta práctica están en [practica10/](practica10/), con su propia portada en [practica10/README.md](practica10/README.md).
+
+### Índice
+
+1. [Introducción](practica10/docs/01_introduccion.md)
+2. [Ejercicio 1. Detención de máquinas de Turing en problemas decidibles](practica10/docs/02_ejercicio1.md)
+   - [Problema A: {aⁿbⁿ | n ≥ 0}](practica10/docs/02_ejercicio1.md)
+   - [Problema B: binarios múltiplos de 3](practica10/docs/02_ejercicio1.md)
+   - [Reconocer frente a decidir](practica10/docs/02_ejercicio1.md)
+3. [Ejercicio 2. Modelado de problemas computacionales](practica10/docs/03_ejercicio2.md)
+   - [Problema de los jarrones](practica10/docs/03_ejercicio2.md)
+   - [Problema de la mochila](practica10/docs/03_ejercicio2.md)
+4. [Ejercicio 3. Teoría de la Computación y compiladores](practica10/docs/04_ejercicio3.md)
+5. [Conclusiones](practica10/docs/05_conclusiones.md)
+6. [Referencias](practica10/docs/06_referencias.md)
+
+### Índice de evidencias
+
+| Evidencia | Archivo |
+|---|---|
+| Diagrama de M1 (aⁿbⁿ) | [img/M1_anbn.png](practica10/img/M1_anbn.png) |
+| Diagrama de M1v (reconocedor que cicla) | [img/M1v_reconocedor.png](practica10/img/M1v_reconocedor.png) |
+| Diagrama de M2 (múltiplos de 3) | [img/M2_mult3.png](practica10/img/M2_mult3.png) |
+| Diagrama de M2v (reconocedor que cicla) | [img/M2v_reconocedor.png](practica10/img/M2v_reconocedor.png) |
+| AUTECH: M1 (Definición, Grafo, acepta aabb, rechaza abab) | [M1_definicion](practica10/capturas/M1_definicion.jpg), [M1_grafo](practica10/capturas/M1_grafo.jpg), [M1_acepta_simulacion](practica10/capturas/M1_acepta_simulacion.jpg), [M1_rechaza_simulacion](practica10/capturas/M1_rechaza_simulacion.jpg) |
+| AUTECH: M2 (Definición, Grafo, acepta 1111, rechaza 1010) | [M2_definicion](practica10/capturas/M2_definicion.jpg), [M2_grafo](practica10/capturas/M2_grafo.jpg), [M2_acepta_simulacion](practica10/capturas/M2_acepta_simulacion.jpg), [M2_rechaza_simulacion](practica10/capturas/M2_rechaza_simulacion.jpg) |
+| AUTECH: M1v (Definición, Grafo, no se detiene con b) | [M1v_definicion](practica10/capturas/M1v_definicion.jpg), [M1v_grafo](practica10/capturas/M1v_grafo.jpg), [M1v_cicla](practica10/capturas/M1v_cicla.jpg) |
+| AUTECH: M2v (Definición, Grafo, acepta 110, no se detiene con residuo 1) | [M2v_definicion](practica10/capturas/M2v_definicion.jpg), [M2v_grafo](practica10/capturas/M2v_grafo.jpg), [M2v_acepta_simulacion](practica10/capturas/M2v_acepta_simulacion.jpg), [M2v_cicla](practica10/capturas/M2v_cicla.jpg) |
+| Jarrones: árbol de búsqueda | [img/jarrones_grafica.png](practica10/img/jarrones_grafica.png) |
+| Mochila: árbol de decisiones | [img/mochila_arbol.png](practica10/img/mochila_arbol.png) |
+| Identificadores: diagrama y AUTECH | [img/ID_identificadores.png](practica10/img/ID_identificadores.png), [ID_grafo](practica10/capturas/ID_grafo.jpg), [ID_acepta_simulacion](practica10/capturas/ID_acepta_simulacion.jpg), [ID_rechaza_simulacion](practica10/capturas/ID_rechaza_simulacion.jpg) |
+| Archivos de JFLAP del Ejercicio 3 (AFD y MT de identificadores, gramática de expresiones) | [jflap/](practica10/jflap/) |
+| Árbol de derivación de id + id * id | [img/arbol_expresion.png](practica10/img/arbol_expresion.png) |
+
+Las tablas de transiciones están en Markdown dentro de cada ejercicio, así que todas las máquinas se pueden reconstruir sin la aplicación. En las tablas, **B** es el blanco, **R** mueve a la derecha y **L** a la izquierda. En AUTECH el blanco se escribe `_`, por eso en las capturas aparece `_→_,R`.
+
+---
+
 ## Asistente de IA y sección de práctica
 
 ### Asistente
@@ -1374,10 +1415,10 @@ Dos cosas que pasaron y vale la pena anotar:
 También hay integración continua con GitHub Actions (`.github/workflows/pruebas.yml`), que corre las
 pruebas con las tres versiones en cada push y Pull Request.
 
-Cada práctica se trabajó en su propia rama (`practica1` a `practica9`) y entró a `main` por Pull
-Request. Desde la Práctica 3, cada entrega se marca con su etiqueta (`practica3` a `practica9`). Como
+Cada práctica se trabajó en su propia rama (`practica1` a `practica10`) y entró a `main` por Pull
+Request. Desde la Práctica 3, cada entrega se marca con su etiqueta (`practica3` a `practica10`). Como
 las ramas se llaman igual que las etiquetas, para subir una etiqueta hay que usar el nombre completo:
-`git push origin refs/tags/practica9`.
+`git push origin refs/tags/practica10`.
 
 ---
 
@@ -1433,6 +1474,7 @@ automatas/          ejemplos en .jff, .json y .xml, el autómata TCP, autómatas
                     máquinas de Turing
 herramientas/       exportar ejemplos y obtener los resultados de JFLAP
 entorno/            Dockerfile y compose.yml
+practica10/         documentación de la Práctica 10: docs, diagramas, capturas de AUTECH y .jff
 render.yaml         despliegue en Render
 ```
 

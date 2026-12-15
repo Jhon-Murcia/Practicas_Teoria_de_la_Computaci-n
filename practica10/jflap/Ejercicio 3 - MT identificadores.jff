@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--Created with JFLAP 7.1.--><structure>
+	<type>turing</type>
+	<tapes>1</tapes>
+	<automaton>
+		<state id="0" name="q0">
+			<x>100</x>
+			<y>150</y>
+			<initial/>
+		</state>
+		<state id="1" name="q1">
+			<x>300</x>
+			<y>150</y>
+		</state>
+		<state id="2" name="qa">
+			<x>500</x>
+			<y>150</y>
+			<final/>
+		</state>
+		<transition>
+			<from>0</from>
+			<to>1</to>
+			<read>l</read>
+			<write>l</write>
+			<move>R</move>
+		</transition>
+		<transition>
+			<from>0</from>
+			<to>1</to>
+			<read>g</read>
+			<write>g</write>
+			<move>R</move>
+		</transition>
+		<transition>
+			<from>1</from>
+			<to>1</to>
+			<read>l</read>
+			<write>l</write>
+			<move>R</move>
+		</transition>
+		<transition>
+			<from>1</from>
+			<to>1</to>
+			<read>d</read>
+			<write>d</write>
+			<move>R</move>
+		</transition>
+		<transition>
+			<from>1</from>
+			<to>1</to>
+			<read>g</read>
+			<write>g</write>
+			<move>R</move>
+		</transition>
+		<transition>
+			<from>1</from>
+			<to>2</to>
+			<read/>
+			<write/>
+			<move>R</move>
+		</transition>
+	</automaton>
+</structure>
